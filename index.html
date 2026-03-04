@@ -1,0 +1,2476 @@
+<!DOCTYPE html>
+<!-- saved from url=(0057)file:///C:/Users/sales/Downloads/DeepDash_Sistema_16.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<title>Deep Dash — Controle Financeiro</title>
+<link href="./Deep Dash — Controle Financeiro_files/css2" rel="stylesheet">
+<style>
+:root {
+  --bg:         #000;
+  --card:       #0f0f0f;
+  --border:     rgba(255,255,255,0.08);
+  --border2:    rgba(255,255,255,0.13);
+  --red:        #e8000e;
+  --red-dim:    #a80009;
+  --red-line:   rgba(232,0,14,0.28);
+  --red-soft:   rgba(232,0,14,0.07);
+  --green:      #22c55e;
+  --green-line: rgba(34,197,94,0.28);
+  --green-soft: rgba(34,197,94,0.07);
+  --yellow:     #f59e0b;
+  --text:       #f0f0f0;
+  --text-mid:   #999;
+  --text-dim:   #555;
+  --muted:      #333;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content:'';
+  position:fixed; inset:0;
+  background:
+    radial-gradient(ellipse 60% 30% at 50% -5%, rgba(232,0,14,0.09) 0%, transparent 60%),
+    radial-gradient(ellipse 25% 20% at 5% 100%, rgba(232,0,14,0.04) 0%, transparent 55%);
+  pointer-events:none; z-index:0;
+}
+
+.wrap {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 28px 32px 100px;
+  position: relative; z-index:1;
+}
+
+/* ══ HEADER ════════════════════════════════════════════ */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 40px;
+  padding: 14px 0 18px;
+  border-bottom: 1px solid var(--red-line);
+}
+
+.hdr-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--red);
+  opacity: 0.65;
+  margin-bottom: 2px;
+}
+
+h1 {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(34px, 4vw, 50px);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--red);
+  text-transform: uppercase;
+  text-shadow: 0 0 40px rgba(232,0,14,0.28);
+  letter-spacing: 0.03em;
+}
+
+.hdr-divider {
+  width: 1px; height: 36px;
+  background: rgba(255,255,255,0.09);
+  flex-shrink: 0;
+}
+
+.hdr-stats {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hdr-stat { display:flex; flex-direction:column; }
+.hdr-stat-lbl {
+  font-family: 'Space Mono', monospace;
+  font-size: 8px; letter-spacing:0.18em;
+  text-transform: uppercase; color: var(--text-dim);
+  margin-bottom: 2px;
+}
+.hdr-stat-val {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 20px; font-weight:800;
+  color: var(--text); line-height:1;
+}
+.hdr-stat-val.red { color: var(--red); }
+.hdr-stat-val.grn { color: var(--green); }
+
+.hdr-right { display:flex; align-items:center; gap:8px; }
+  .edicao-selector { display:flex; align-items:center; gap:6px; }
+  .edicao-select { background:var(--card); border:1px solid var(--border2); border-radius:8px; color:var(--text); font-family:'Space Mono',monospace; font-size:10px; padding:7px 12px; cursor:pointer; max-width:200px; }
+  .edicao-select:focus { outline:none; border-color:var(--red); }
+  .btn-nova-edicao { background:rgba(232,0,14,0.12); border:1px solid var(--red-line); border-radius:8px; color:var(--red); font-size:16px; width:32px; height:32px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all 0.15s; }
+  .btn-nova-edicao:hover { background:var(--red); color:#fff; }
+  .sync-status { font-family:'Space Mono',monospace; font-size:10px; color:var(--text-dim); padding:4px 8px; border-radius:6px; background:rgba(255,255,255,0.04); min-width:28px; text-align:center; }
+
+/* ══ IO BUTTONS ════════════════════════════════════════ */
+.btn-save {
+  display:flex; align-items:center; gap:7px;
+  background: var(--red); border:none; border-radius:8px;
+  color:#fff; font-family:'Space Mono',monospace;
+  font-size:10.5px; font-weight:700; letter-spacing:0.1em;
+  text-transform:uppercase; padding:9px 18px;
+  cursor:pointer; transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.btn-save:hover { background:#ff1a25; box-shadow:0 0 18px rgba(232,0,14,0.4); }
+.btn-save:active { transform:scale(0.97); }
+
+.btn-load {
+  display:flex; align-items:center; gap:7px;
+  background:transparent; border:1px solid var(--border2);
+  border-radius:8px; color:var(--text-mid);
+  font-family:'Space Mono',monospace; font-size:10.5px; font-weight:700;
+  letter-spacing:0.1em; text-transform:uppercase; padding:9px 18px;
+  cursor:pointer; transition:border-color 0.15s, color 0.15s, background 0.15s;
+  position:relative; overflow:hidden;
+}
+.btn-load:hover { border-color:var(--text-mid); color:var(--text); background:rgba(255,255,255,0.04); }
+.btn-load input[type="file"] { position:absolute; inset:0; opacity:0; cursor:pointer; font-size:0; }
+
+.btn-pdf {
+  display:flex; align-items:center; gap:7px;
+  background:transparent; border:1px solid var(--red-line);
+  border-radius:8px; color:var(--red);
+  font-family:'Space Mono',monospace; font-size:10.5px; font-weight:700;
+  letter-spacing:0.1em; text-transform:uppercase; padding:9px 18px;
+  cursor:pointer; transition:all 0.15s;
+}
+.btn-pdf:hover { background:rgba(232,0,14,0.08); border-color:var(--red); box-shadow:0 0 14px rgba(232,0,14,0.2); }
+.btn-pdf:active { transform:scale(0.97); }
+
+.io-toast {
+  font-family:'Space Mono',monospace; font-size:10.5px;
+  letter-spacing:0.08em; padding:8px 14px; border-radius:7px;
+  opacity:0; transition:opacity 0.3s; pointer-events:none;
+}
+.io-toast.show { opacity:1; }
+.io-toast.ok  { color:var(--green); background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.25); }
+.io-toast.err { color:var(--red);   background:rgba(232,0,14,0.1);  border:1px solid rgba(232,0,14,0.25); }
+
+/* ══ SECTION LABEL ═════════════════════════════════════ */
+.sec {
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:13px;
+  font-family:'Space Mono',monospace; font-size:10px;
+  letter-spacing:0.25em; text-transform:uppercase; color:var(--red);
+}
+.sec.green { color:var(--green); }
+.sec::after { content:''; flex:1; height:1px; background:linear-gradient(90deg, var(--red-line), transparent); }
+.sec.green::after { background:linear-gradient(90deg, var(--green-line), transparent); }
+
+/* ══ TABLE SHELL ═══════════════════════════════════════ */
+.t-shell { border:1px solid var(--border2); border-radius:10px; overflow:hidden; }
+table { width:100%; border-collapse:collapse; }
+
+thead th {
+  background:var(--red-soft); padding:12px 14px;
+  font-family:'Space Mono',monospace; font-size:9.5px;
+  letter-spacing:0.12em; text-transform:uppercase;
+  color:var(--text-mid); font-weight:400; text-align:left;
+  border-bottom:1px solid var(--red-line); white-space:nowrap;
+}
+.t-shell.income thead th { background:var(--green-soft); border-bottom:1px solid var(--green-line); }
+thead th.r { text-align:right; }
+thead th.c { text-align:center; }
+
+tbody tr { border-bottom:1px solid var(--border); transition:background 0.1s; }
+tbody tr:last-child { border-bottom:none; }
+tbody tr:nth-child(odd)  { background:#0c0c0c; }
+tbody tr:nth-child(even) { background:#101010; }
+tbody tr:hover           { background:#181818; }
+tbody td { padding:8px 9px; vertical-align:middle; }
+
+/* total row */
+.tot-row td { padding:12px 14px; border-top:1px solid var(--red-line); background:var(--red-soft) !important; }
+.t-shell.income .tot-row td { border-top:1px solid var(--green-line); background:var(--green-soft) !important; }
+.tot-lbl { font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; color:var(--text-mid); }
+.tot-val    { font-family:'Space Mono',monospace; font-size:14px; font-weight:700; color:var(--text); text-align:right; }
+.tot-aberto { font-family:'Space Mono',monospace; font-size:14px; font-weight:700; color:var(--red); text-align:right; }
+.tot-green  { font-family:'Space Mono',monospace; font-size:14px; font-weight:700; color:var(--green); text-align:right; }
+
+/* subtotal rows */
+.subtot-row td { padding:8px 14px; background:rgba(255,255,255,0.02) !important; border-top:1px solid var(--border); }
+.subtot-lbl { font-family:'Space Mono',monospace; font-size:9.5px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); }
+.subtot-val { font-family:'Space Mono',monospace; font-size:12px; font-weight:700; text-align:right; color:var(--text-mid); }
+.subtot-val.prev { color:var(--yellow); }
+
+  /* despesas separadas */
+  .desp-sec-lbl { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-mid); margin-bottom:8px; margin-top:20px; display:flex; align-items:center; gap:10px; }
+  .desp-sec-lbl::after { content:''; flex:1; height:1px; background:var(--border); }
+  .desp-sec-lbl.prov { color:var(--yellow); }
+  .desp-sec-lbl.prov::after { background:rgba(234,179,8,0.2); }
+  .desp-prov-shell { border-color:rgba(234,179,8,0.2) !important; }
+  .desp-prov-shell thead th { background:rgba(234,179,8,0.04) !important; border-bottom-color:rgba(234,179,8,0.15) !important; color:rgba(234,179,8,0.7) !important; }
+  .prov-tot td { border-top-color:rgba(234,179,8,0.25) !important; background:rgba(234,179,8,0.04) !important; }
+  .tot-val.prev { color:var(--yellow) !important; }
+  .add-btn-prov { border-color:rgba(234,179,8,0.18) !important; color:rgba(234,179,8,0.4) !important; margin-bottom:24px !important; }
+  .add-btn-prov:hover { background:rgba(234,179,8,0.05) !important; color:var(--yellow) !important; border-color:rgba(234,179,8,0.4) !important; }
+  .desp-totais { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:40px; margin-top:4px; }
+  .desp-tot-item { background:var(--card); border:1px solid var(--border2); border-radius:10px; padding:16px 18px; display:flex; flex-direction:column; gap:4px; position:relative; overflow:hidden; }
+  .desp-tot-item::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:rgba(255,255,255,0.06); }
+  .desp-tot-item.total::before { background:var(--red); }
+  .desp-tot-lbl { font-family:'Space Mono',monospace; font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); }
+  .desp-tot-val { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:800; color:var(--text); line-height:1; margin:4px 0; }
+  .desp-tot-val.prev { color:var(--yellow); }
+  .desp-tot-item.total .desp-tot-val { color:var(--red); }
+  .desp-tot-sub { font-size:11px; color:var(--text-dim); }
+  .tot-aberto-inline { color:var(--red); font-weight:600; }
+
+/* add button */
+.add-btn {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  width:100%; padding:11px;
+  background:none; border:1px dashed rgba(232,0,14,0.2);
+  border-top:none; border-radius:0 0 10px 10px;
+  color:rgba(232,0,14,0.4);
+  font-family:'Space Mono',monospace; font-size:10px;
+  letter-spacing:0.12em; text-transform:uppercase;
+  cursor:pointer; transition:all 0.15s; margin-bottom:44px;
+}
+.add-btn:hover { background:rgba(232,0,14,0.05); color:var(--red); border-color:rgba(232,0,14,0.4); }
+.add-btn.income-btn { border-color:rgba(34,197,94,0.2); color:rgba(34,197,94,0.4); }
+.add-btn.income-btn:hover { background:rgba(34,197,94,0.05); color:var(--green); border-color:rgba(34,197,94,0.4); }
+
+/* ══ INPUTS ════════════════════════════════════════════ */
+.ti {
+  background:transparent; border:1px solid transparent; border-radius:6px;
+  color:var(--text); font-family:'Inter',sans-serif; font-size:14.5px;
+  padding:7px 10px; width:100%; outline:none;
+  transition:border-color 0.13s, background 0.13s;
+}
+.ti::placeholder { color:var(--text-dim); font-size:13px; }
+.ti:focus { border-color:rgba(232,0,14,0.4); background:rgba(232,0,14,0.04); }
+.ti.income-focus:focus { border-color:rgba(34,197,94,0.4); background:rgba(34,197,94,0.04); }
+
+.tv {
+  background:transparent; border:1px solid transparent; border-radius:6px;
+  color:var(--text); font-family:'Space Mono',monospace; font-size:13.5px;
+  padding:7px 10px; width:100%; outline:none; text-align:right;
+  transition:border-color 0.13s, background 0.13s;
+}
+.tv::placeholder { color:var(--text-dim); }
+.tv:focus { border-color:rgba(232,0,14,0.4); background:rgba(232,0,14,0.04); }
+.tv.income-focus:focus { border-color:rgba(34,197,94,0.4); background:rgba(34,197,94,0.04); }
+
+.tc {
+  background:rgba(232,0,14,0.06); border:1px solid rgba(232,0,14,0.18);
+  border-radius:6px; color:#e05555; font-family:'Inter',sans-serif;
+  font-size:13px; font-weight:500; padding:7px 9px; width:100%; outline:none;
+  cursor:pointer; appearance:none; -webkit-appearance:none; transition:border-color 0.13s;
+}
+.tc:focus { border-color:var(--red); }
+.tc option { background:#111; color:var(--text); }
+.tc.income-cat { background:rgba(34,197,94,0.06); border-color:rgba(34,197,94,0.18); color:#4ade80; }
+.tc.income-cat:focus { border-color:var(--green); }
+
+/* tipo pill — REAL vs PROVISÃO */
+.tipo-select {
+  border:1px solid transparent; border-radius:20px;
+  padding:5px 11px; font-family:'Space Mono',monospace;
+  font-size:10px; font-weight:700; letter-spacing:0.03em;
+  cursor:pointer; outline:none; appearance:none; -webkit-appearance:none;
+  text-align:center; width:100%; transition:all 0.13s;
+}
+.tipo-select option { background:#111; color:var(--text); }
+.tipo-real { color:var(--text);    background:rgba(255,255,255,0.06); border-color:rgba(255,255,255,0.15); }
+.tipo-prov { color:var(--yellow);  background:rgba(245,158,11,0.1);   border-color:rgba(245,158,11,0.3); }
+
+/* status pill */
+.ts {
+  border:1px solid transparent; border-radius:20px;
+  padding:5px 10px; font-family:'Space Mono',monospace;
+  font-size:10px; font-weight:700; letter-spacing:0.02em;
+  cursor:pointer; outline:none; appearance:none; -webkit-appearance:none;
+  text-align:center; width:100%; transition:all 0.13s;
+}
+.ts option { background:#111; color:var(--text); }
+.s-       { color:#555; background:rgba(255,255,255,0.03); border-color:transparent; }
+.s-pago   { color:var(--green);  background:rgba(34,197,94,0.1);   border-color:rgba(34,197,94,0.3); }
+.s-parcial{ color:var(--yellow); background:rgba(245,158,11,0.1);  border-color:rgba(245,158,11,0.3); }
+.s-aberto { color:var(--red);    background:rgba(232,0,14,0.1);    border-color:rgba(232,0,14,0.35); }
+
+.si-         { color:#555; background:rgba(255,255,255,0.03); border-color:transparent; }
+.si-recebido { color:var(--green);  background:rgba(34,197,94,0.1);   border-color:rgba(34,197,94,0.3); }
+.si-parcial  { color:var(--yellow); background:rgba(245,158,11,0.1);  border-color:rgba(245,158,11,0.3); }
+.si-pendente { color:#f97316;       background:rgba(249,115,22,0.1);  border-color:rgba(249,115,22,0.3); }
+
+/* aberto col */
+.av { font-family:'Space Mono',monospace; font-size:13.5px; font-weight:700; text-align:right; padding:7px 10px; white-space:nowrap; }
+.av-zero  { color:var(--green); opacity:0.4; }
+.av-red   { color:var(--red); }
+.av-grn   { color:var(--green); }
+.av-empty { color:var(--muted); }
+
+.ta {
+  background:rgba(232,0,14,0.06); border:1px solid rgba(232,0,14,0.28);
+  border-radius:6px; color:var(--red); font-family:'Space Mono',monospace;
+  font-size:13px; padding:7px 10px; width:100%; outline:none;
+  text-align:right; transition:border-color 0.13s;
+}
+.ta:focus { border-color:var(--red); background:rgba(232,0,14,0.1); }
+.ta::placeholder { color:rgba(232,0,14,0.25); }
+
+.del {
+  background:none; border:none; color:var(--text-dim);
+  cursor:pointer; font-size:14px; padding:4px 8px; border-radius:5px;
+  transition:color 0.13s, background 0.13s;
+  display:block; margin:0 auto; line-height:1;
+}
+.del:hover { color:var(--red); background:rgba(232,0,14,0.1); }
+
+/* previsão / provisão rows */
+tr.provisao td { opacity:0.5; }
+tr.provisao:hover td { opacity:0.75; }
+tr.provisao .ti, tr.provisao .tv { font-style:italic; }
+
+/* ══ BOTTOM GRID ═══════════════════════════════════════ */
+.btm { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:48px; }
+@media(max-width:760px){ .btm{ grid-template-columns:1fr; } }
+
+/* ══ SOCIOS ════════════════════════════════════════════ */
+.socios-wrap {
+  border:1px solid var(--border2); border-radius:10px; overflow:hidden;
+}
+
+/* total footer row */
+.socios-total-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 18px;
+  background:var(--red-soft); border-top:1px solid var(--red-line);
+}
+.socios-total-lbl {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:16px; font-weight:800; letter-spacing:0.06em;
+  text-transform:uppercase; color:var(--text-mid);
+}
+.socios-total-val {
+  font-family:'Space Mono',monospace; font-size:14px;
+  font-weight:700; color:var(--text);
+}
+
+/* each socio row */
+.socio-item {
+  border-bottom:1px solid var(--border);
+}
+.socio-item:last-of-type { border-bottom:none; }
+
+.socio-main {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 14px; background:#0d0d0d;
+  transition:background 0.13s;
+}
+.socio-main:hover { background:#141414; }
+
+.socio-name-input {
+  flex:1; background:transparent; border:1px solid transparent;
+  border-radius:6px; color:var(--text); font-family:'Inter',sans-serif;
+  font-size:14.5px; padding:6px 9px; outline:none;
+  transition:border-color 0.13s, background 0.13s;
+}
+.socio-name-input::placeholder { color:var(--text-dim); font-size:13px; }
+.socio-name-input:focus { border-color:rgba(232,0,14,0.35); background:rgba(232,0,14,0.04); }
+
+.socio-total-display {
+  font-family:'Space Mono',monospace; font-size:13px;
+  font-weight:700; color:var(--text); white-space:nowrap;
+  padding:0 10px; min-width:110px; text-align:right;
+}
+.socio-total-display.zero { color:var(--text-dim); }
+
+.socio-toggle {
+  width:28px; height:28px; border-radius:7px; flex-shrink:0;
+  background:rgba(255,255,255,0.05); border:1px solid var(--border2);
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; color:var(--text-dim); font-size:11px;
+  transition:transform 0.22s ease, background 0.13s, color 0.13s;
+  user-select:none;
+}
+.socio-toggle:hover { background:rgba(255,255,255,0.1); color:var(--text); }
+.socio-item.open .socio-toggle { transform:rotate(180deg); color:var(--red); background:rgba(232,0,14,0.08); border-color:var(--red-line); }
+
+/* items sub-panel */
+.socio-items-wrap {
+  max-height:0; overflow:hidden;
+  transition:max-height 0.28s ease;
+  background:#080808;
+}
+.socio-item.open .socio-items-wrap { max-height:400px; }
+
+.socio-items-inner { padding:10px 14px 12px 28px; }
+
+.socio-item-row {
+  display:flex; align-items:center; gap:8px;
+  margin-bottom:7px;
+}
+.socio-item-row:last-child { margin-bottom:0; }
+
+.socio-item-desc {
+  flex:1; background:transparent; border:1px solid rgba(255,255,255,0.07);
+  border-radius:6px; color:var(--text); font-family:'Inter',sans-serif;
+  font-size:13.5px; padding:6px 9px; outline:none;
+  transition:border-color 0.13s, background 0.13s;
+}
+.socio-item-desc::placeholder { color:var(--text-dim); font-size:12px; }
+.socio-item-desc:focus { border-color:rgba(232,0,14,0.35); background:rgba(232,0,14,0.04); }
+
+.socio-item-val {
+  background:transparent; border:1px solid rgba(255,255,255,0.07);
+  border-radius:6px; color:var(--text); font-family:'Space Mono',monospace;
+  font-size:12.5px; padding:6px 9px; width:120px; outline:none;
+  text-align:right; transition:border-color 0.13s, background 0.13s;
+}
+.socio-item-val::placeholder { color:var(--text-dim); }
+.socio-item-val:focus { border-color:rgba(232,0,14,0.35); background:rgba(232,0,14,0.04); }
+
+.socio-item-del {
+  background:none; border:none; color:var(--text-dim);
+  cursor:pointer; font-size:13px; padding:4px 6px; border-radius:5px;
+  transition:color 0.13s, background 0.13s; line-height:1; flex-shrink:0;
+}
+.socio-item-del:hover { color:var(--red); background:rgba(232,0,14,0.1); }
+
+.socio-add-item {
+  display:flex; align-items:center; gap:6px;
+  margin-top:9px; padding:7px 10px;
+  background:none; border:1px dashed rgba(255,255,255,0.1);
+  border-radius:7px; color:rgba(255,255,255,0.25);
+  font-family:'Space Mono',monospace; font-size:9.5px;
+  letter-spacing:0.1em; text-transform:uppercase;
+  cursor:pointer; width:100%; transition:all 0.15s;
+}
+.socio-add-item:hover { border-color:rgba(232,0,14,0.3); color:var(--red); background:rgba(232,0,14,0.04); }
+
+/* ══ STATUS CARDS ══════════════════════════════════════ */
+.status-col { display:flex; flex-direction:column; gap:12px; }
+.stat-trio  { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+
+.scard {
+  background:var(--card); border:1px solid var(--border2);
+  border-radius:10px; padding:18px 16px;
+  position:relative; overflow:hidden;
+}
+.scard::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; }
+.scard.tot::after  { background:var(--red); }
+.scard.pag::after  { background:var(--green); }
+.scard.abe::after  { background:rgba(232,0,14,0.5); }
+.scard.prv::after  { background:var(--yellow); }
+
+.scard-lbl { font-family:'Space Mono',monospace; font-size:8.5px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); margin-bottom:9px; }
+.scard-val { font-family:'Barlow Condensed',sans-serif; font-size:30px; font-weight:800; line-height:1; }
+.scard.tot .scard-val { color:var(--text); }
+.scard.pag .scard-val { color:var(--green); }
+.scard.abe .scard-val { color:var(--red); }
+.scard.prv .scard-val { color:var(--yellow); }
+.scard-sub { font-size:11.5px; color:var(--text-dim); margin-top:5px; }
+
+/* progress bar */
+.prog-block { background:var(--card); border:1px solid var(--border2); border-radius:10px; padding:18px 20px; }
+.prog-hdr   { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.prog-lbl   { font-family:'Space Mono',monospace; font-size:8.5px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); }
+.prog-pct   { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:800; color:var(--red); }
+.prog-track { height:6px; background:rgba(255,255,255,0.05); border-radius:99px; overflow:hidden; margin-bottom:12px; }
+.prog-fill  { height:100%; background:linear-gradient(90deg, var(--red-dim), var(--red)); border-radius:99px; transition:width 0.55s cubic-bezier(0.34,1.56,0.64,1); box-shadow:0 0 10px rgba(232,0,14,0.4); }
+.prog-leg   { display:flex; flex-wrap:wrap; gap:12px; }
+.pl  { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text-mid); }
+.pldot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+/* split bar — Real vs Provisão */
+.split-block { background:var(--card); border:1px solid var(--border2); border-radius:10px; padding:18px 20px; }
+.split-title { font-family:'Space Mono',monospace; font-size:8.5px; letter-spacing:0.2em; text-transform:uppercase; color:var(--text-dim); margin-bottom:14px; }
+.split-track { height:10px; background:rgba(255,255,255,0.05); border-radius:99px; overflow:hidden; margin-bottom:12px; display:flex; }
+.split-real { background:var(--red); height:100%; transition:width 0.5s ease; }
+.split-prov { background:var(--yellow); height:100%; opacity:0.6; transition:width 0.5s ease; }
+.split-leg  { display:flex; gap:18px; }
+.sl { display:flex; align-items:center; gap:7px; font-size:11.5px; }
+.sl-dot { width:8px; height:8px; border-radius:2px; flex-shrink:0; }
+.sl-lbl { color:var(--text-dim); margin-right:4px; }
+.sl-val { color:var(--text); font-family:'Space Mono',monospace; font-size:11px; font-weight:700; }
+
+/* ══ RESUMO FINANCEIRO ═════════════════════════════════ */
+.resumo { margin-top:48px; border:1px solid var(--border2); border-radius:12px; overflow:hidden; }
+.resumo-header {
+  background:rgba(232,0,14,0.08); border-bottom:1px solid var(--red-line);
+  padding:15px 22px; display:flex; align-items:center; gap:12px;
+}
+.resumo-title { font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--text); }
+.resumo-body  { display:grid; grid-template-columns:repeat(4,1fr); }
+@media(max-width:760px){ .resumo-body{ grid-template-columns:repeat(2,1fr); } }
+
+.resumo-item { padding:22px 20px; border-right:1px solid var(--border); position:relative; }
+.resumo-item:last-child { border-right:none; }
+.resumo-item::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; }
+.ri-receita::before { background:var(--green); }
+.ri-despesa::before { background:var(--red); }
+.ri-saldo-pos::before { background:linear-gradient(90deg,var(--green),var(--green)); }
+.ri-saldo-neg::before { background:linear-gradient(90deg,var(--red),var(--red)); }
+.ri-prov::before { background:var(--yellow); }
+
+.resumo-item-lbl { font-family:'Space Mono',monospace; font-size:9px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); margin-bottom:10px; }
+.resumo-item-val { font-family:'Barlow Condensed',sans-serif; font-size:34px; font-weight:800; line-height:1; }
+.ri-receita .resumo-item-val   { color:var(--green); }
+.ri-despesa .resumo-item-val   { color:var(--red); }
+.ri-saldo-pos .resumo-item-val { color:var(--green); }
+.ri-saldo-neg .resumo-item-val { color:var(--red); }
+.ri-prov .resumo-item-val      { color:var(--yellow); }
+.resumo-item-sub { font-size:11.5px; color:var(--text-dim); margin-top:6px; }
+
+  /* ══ ACERTO FINAL ════════════════════════════════════ */
+  .acerto-block { margin-top:16px; border:1px solid var(--border2); border-radius:12px; overflow:hidden; margin-bottom:16px; }
+  .acerto-header { display:flex; align-items:center; gap:10px; padding:14px 20px; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border); }
+  .acerto-title { font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--text); }
+  .acerto-totais { display:flex; align-items:center; padding:20px 24px; border-bottom:1px solid var(--border); background:rgba(255,255,255,0.01); gap:0; }
+  .acerto-tot-item { flex:1; display:flex; flex-direction:column; gap:3px; padding:0 16px; }
+  .acerto-tot-item.highlight { background:rgba(255,255,255,0.03); border:1px solid var(--border2); border-radius:8px; padding:12px 16px; }
+  .acerto-tot-lbl { font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.16em; text-transform:uppercase; color:var(--text-dim); margin-bottom:4px; }
+  .acerto-tot-val { font-family:'Barlow Condensed',sans-serif; font-size:26px; font-weight:800; line-height:1; color:var(--text); }
+  .acerto-tot-val.grn { color:var(--green); }
+  .acerto-tot-val.neg { color:var(--red); }
+  .acerto-tot-sub { font-size:10.5px; color:var(--text-dim); }
+  .acerto-tot-arrow { font-size:18px; color:var(--text-dim); opacity:0.4; flex-shrink:0; padding:0 8px; }
+  .acerto-table { width:100%; border-collapse:collapse; }
+  .acerto-table thead th { padding:10px 14px; font-family:'Space Mono',monospace; font-size:8px; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-dim); border-bottom:1px solid var(--border); background:rgba(255,255,255,0.02); font-weight:400; }
+  .acerto-table thead th.r { text-align:right; }
+  .acerto-table thead th.c { text-align:center; }
+  .acerto-table tbody td { padding:12px 14px; border-bottom:1px solid var(--border); font-size:13px; color:var(--text-mid); vertical-align:middle; }
+  .acerto-table tbody tr:last-child td { border-bottom:none; }
+  .acerto-table tbody td.r { text-align:right; font-family:'Space Mono',monospace; font-size:12px; }
+  .acerto-table tbody td.c { text-align:center; }
+  .acerto-nome { font-weight:600; color:var(--text); font-size:14px; }
+  .acerto-tot-row td { padding:10px 14px; border-top:1px solid var(--red-line); background:var(--red-soft) !important; }
+  .ac-status { display:inline-flex; align-items:center; gap:6px; font-family:'Space Mono',monospace; font-size:9px; padding:4px 10px; border-radius:20px; cursor:pointer; border:1px solid var(--border2); background:transparent; color:var(--text-dim); transition:all 0.15s; white-space:nowrap; }
+  .ac-status.pago { background:rgba(34,197,94,0.1); color:var(--green); border-color:rgba(34,197,94,0.3); }
+  .ac-status:hover { border-color:rgba(255,255,255,0.2); color:var(--text); }
+
+  /* ══ LUCRATIVIDADE ═══════════════════════════════════ */
+  .lucro-block { margin-top:16px; border:1px solid var(--border2); border-radius:12px; overflow:hidden; }
+  .lucro-header { display:flex; align-items:center; gap:10px; padding:14px 20px; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border); }
+  .lucro-title { font-family:"Barlow Condensed",sans-serif; font-size:19px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; color:var(--text); }
+  .lucro-hint { font-family:"Space Mono",monospace; font-size:8.5px; color:var(--text-dim); letter-spacing:0.06em; margin-left:4px; }
+  .lucro-body { display:flex; align-items:stretch; }
+  .lucro-total-col { padding:24px 28px; min-width:220px; display:flex; flex-direction:column; gap:4px; border-right:1px solid var(--border); }
+  .lucro-lbl { font-family:"Space Mono",monospace; font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px; }
+  .lucro-val { font-family:"Barlow Condensed",sans-serif; font-size:42px; font-weight:800; line-height:1; color:var(--green); }
+  .lucro-val.neg { color:var(--red); }
+  .lucro-sub { font-size:11px; color:var(--text-dim); margin-top:4px; }
+  .lucro-formula { font-family:"Space Mono",monospace; font-size:10px; color:var(--text-dim); margin-top:6px; opacity:0.6; }
+  .lucro-socios-col { flex:1; display:grid; grid-template-columns:repeat(3,1fr); }
+  .lucro-socio { padding:22px 20px; border-right:1px solid var(--border); display:flex; flex-direction:column; gap:4px; }
+  .lucro-socio:last-child { border-right:none; }
+  .lucro-socio-nome { font-family:"Space Mono",monospace; font-size:9px; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lucro-socio-parte { font-family:"Barlow Condensed",sans-serif; font-size:30px; font-weight:800; line-height:1; color:var(--green); }
+  .lucro-socio-parte.neg { color:var(--red); }
+  .lucro-socio-inv { font-size:11px; color:var(--text-dim); margin-top:4px; }
+  .lucro-socio-roi { display:inline-block; margin-top:6px; font-family:"Space Mono",monospace; font-size:9px; padding:2px 8px; border-radius:20px; background:rgba(34,197,94,0.1); color:var(--green); }
+  .lucro-socio-roi.neg { background:rgba(232,0,14,0.08); color:var(--red); }
+
+/* ══ INGRESSOS ═════════════════════════════════════ */
+.ing-shell { border:1px solid rgba(139,92,246,0.25); border-radius:10px; overflow:hidden; margin-bottom:0; }
+
+.ing-shell thead th {
+  background: rgba(139,92,246,0.08);
+  border-bottom: 1px solid rgba(139,92,246,0.2);
+  color: #a78bfa;
+}
+
+.ing-shell tbody tr:nth-child(odd)  { background:#0d0b12; }
+.ing-shell tbody tr:nth-child(even) { background:#110f18; }
+.ing-shell tbody tr:hover           { background:#16111f; }
+
+.ing-shell .tot-row td { border-top:1px solid rgba(139,92,246,0.3); background:rgba(139,92,246,0.07) !important; }
+
+.ing-row-label {
+  font-family:'Space Mono',monospace;
+  font-size:11px; font-weight:700;
+  letter-spacing:0.04em;
+  color:#c4b5fd;
+  white-space:nowrap;
+}
+.ing-row-label.vip { color:#f0abfc; }
+.ing-row-label.porta { color:#93c5fd; }
+
+.ing-num {
+  background:transparent; border:1px solid transparent; border-radius:6px;
+  color:var(--text); font-family:'Space Mono',monospace; font-size:13px;
+  padding:7px 10px; width:100%; outline:none; text-align:center;
+  transition:border-color 0.13s, background 0.13s;
+}
+.ing-num:focus { border-color:rgba(139,92,246,0.4); background:rgba(139,92,246,0.06); }
+.ing-num::placeholder { color:var(--text-dim); }
+
+.ing-val {
+  background:transparent; border:1px solid transparent; border-radius:6px;
+  color:var(--text); font-family:'Space Mono',monospace; font-size:13px;
+  padding:7px 10px; width:100%; outline:none; text-align:right;
+  transition:border-color 0.13s, background 0.13s;
+}
+.ing-val:focus { border-color:rgba(139,92,246,0.4); background:rgba(139,92,246,0.06); }
+.ing-val::placeholder { color:var(--text-dim); }
+
+.ing-taxa {
+  background:rgba(139,92,246,0.06); border:1px solid rgba(139,92,246,0.2);
+  border-radius:6px; color:#a78bfa; font-family:'Space Mono',monospace;
+  font-size:12px; padding:7px 8px; width:100%; outline:none; text-align:center;
+  transition:border-color 0.13s;
+}
+.ing-taxa:focus { border-color:rgba(139,92,246,0.5); }
+
+.ing-computed {
+  font-family:'Space Mono',monospace; font-size:13px; font-weight:700;
+  text-align:right; padding:7px 10px; color:#c4b5fd;
+}
+.ing-computed.zero { color:var(--text-dim); }
+.ing-computed.green { color:var(--green); }
+
+/* ingresso summary cards */
+.ing-cards { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:12px; margin-bottom:44px; }
+@media(max-width:760px){ .ing-cards{ grid-template-columns:repeat(2,1fr); } }
+
+.ing-card {
+  background:var(--card); border:1px solid rgba(139,92,246,0.2);
+  border-radius:10px; padding:16px;
+  border-top:2px solid rgba(139,92,246,0.4);
+}
+.ing-card-lbl { font-family:'Space Mono',monospace; font-size:8.5px; letter-spacing:0.2em; text-transform:uppercase; color:#7c6fa0; margin-bottom:8px; }
+.ing-card-val { font-family:'Barlow Condensed',sans-serif; font-size:28px; font-weight:800; color:#c4b5fd; line-height:1; }
+.ing-card-sub { font-size:11.5px; color:var(--text-dim); margin-top:4px; }
+
+.add-btn.ing-btn { border-color:rgba(139,92,246,0.2); color:rgba(139,92,246,0.4); }
+.add-btn.ing-btn:hover { background:rgba(139,92,246,0.05); color:#a78bfa; border-color:rgba(139,92,246,0.4); }
+
+/* ══ ROW ANIMATION ════════════════════════════════ */
+@keyframes rowIn { from{opacity:0;transform:translateY(-5px)} to{opacity:1;transform:none} }
+.row-new { animation:rowIn 0.18s ease; }
+
+::-webkit-scrollbar { width:5px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:rgba(232,0,14,0.2); border-radius:3px; }
+
+/* ══ MOBILE ════════════════════════════════════════════ */
+@media(max-width:600px){
+
+  /* container */
+  .wrap { padding:0 14px; }
+
+  /* header */
+  .hdr { flex-direction:column; align-items:flex-start; gap:14px; padding:14px 0 16px; }
+  .hdr-left { flex-direction:column; align-items:flex-start; gap:10px; }
+  .hdr-divider { display:none; }
+  .hdr-stats { gap:14px; }
+  .hdr-stat-val { font-size:16px; }
+  .hdr-right { width:100%; justify-content:flex-end; flex-wrap:wrap; }
+  .btn-save, .btn-io { font-size:9.5px; padding:8px 12px; }
+
+  /* seção */
+  .sec { font-size:10px; margin-top:32px; margin-bottom:10px; }
+
+  /* tabelas — scroll horizontal */
+  .t-shell { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .t-shell table { min-width:560px; }
+  .t-shell.income table { min-width:480px; }
+
+  /* despesas separadas — empilhar */
+  .desp-sec-lbl { margin-top:16px; }
+
+  /* ingresso cards — 2 col */
+  .ing-cards { grid-template-columns:repeat(2,1fr); }
+
+  /* bottom grid (socios + receitas) — já tem media query, reforçar */
+  .btm { gap:16px; margin-top:28px; }
+
+  /* resumo financeiro — 1 col no mobile */
+  .resumo-body { grid-template-columns:1fr 1fr; }
+  .resumo-item { padding:16px 14px; }
+  .resumo-item-val { font-size:24px; }
+
+  /* acerto final */
+  .acerto-totais { flex-direction:column; align-items:flex-start; gap:12px; padding:16px; }
+  .acerto-tot-arrow { display:none; }
+  .acerto-tot-item { width:100%; padding:0; }
+  .acerto-tot-item.highlight { padding:12px 14px; }
+  .acerto-tot-val { font-size:22px; }
+  .acerto-table { overflow-x:auto; display:block; -webkit-overflow-scrolling:touch; }
+  .acerto-table table { min-width:560px; }
+
+  /* lucratividade */
+  .lucro-body { flex-direction:column; }
+  .lucro-total-col { border-right:none; border-bottom:1px solid var(--border); padding:18px; min-width:unset; }
+  .lucro-socios-col { grid-template-columns:1fr; }
+  .lucro-socio { border-right:none; border-bottom:1px solid var(--border); padding:16px 18px; }
+  .lucro-socio:last-child { border-bottom:none; }
+  .lucro-val { font-size:32px; }
+
+  /* desp totais cards — 1 col */
+  .desp-totais { grid-template-columns:1fr; gap:8px; }
+
+  /* socios items */
+  .socio-item { padding:14px; }
+  .socio-main { gap:8px; flex-wrap:wrap; }
+
+  /* botões add */
+  .add-btn { font-size:10px; padding:9px 14px; width:100%; justify-content:center; }
+
+  /* selects e inputs nas tabelas */
+  .tc, .ti, .tv, .ts, .tipo-select { font-size:11px; }
+}
+
+/* ══ PDF LAYOUT ════════════════════════════════════════ */
+.pdf-only { display:none !important; }
+
+@media print {
+  * { -webkit-print-color-adjust:exact !important; print-color-adjust:exact !important; box-sizing:border-box !important; }
+  body { background:#fff !important; color:#111 !important; font-family:'Inter',sans-serif !important; font-size:8.5pt; margin:0; padding:0; }
+  body::before { display:none; }
+  .screen-only { display:none !important; }
+  .pdf-only     { display:block !important; }
+  .wrap         { display:none !important; }
+
+  /* Force all backgrounds white, but leave colors alone */
+  #pdf-root * { background-color:#fff !important; }
+
+  /* Restore specific background colors */
+  #pdf-root .pdf-hdr-brand { background-color:#e8000e !important; }
+  #pdf-root .pdf-hdr-date  { background-color:#fafafa !important; }
+  #pdf-root .pdf-t tbody tr:nth-child(even) td { background-color:#fafafa !important; }
+  #pdf-root .pdf-t tr.prov-row td  { background-color:#fffdf0 !important; }
+  #pdf-root .pdf-t .sub td         { background-color:#f8f8f8 !important; }
+  #pdf-root .pdf-t .tot td         { background-color:#fff5f5 !important; }
+  #pdf-root .pdf-t .tot.grn td     { background-color:#f0fdf4 !important; }
+  #pdf-root .pdf-t .tot.pur td     { background-color:#f5f3ff !important; }
+  #pdf-root .pdf-res-item.rec      { background-color:#fff !important; }
+  #pdf-root .b-pago     { background-color:#dcfce7 !important; }
+  #pdf-root .b-parcial  { background-color:#fef3c7 !important; }
+  #pdf-root .b-aberto   { background-color:#fee2e2 !important; }
+  #pdf-root .b-real     { background-color:#f3f4f6 !important; }
+  #pdf-root .b-prov     { background-color:#fef9c3 !important; }
+  #pdf-root .b-recebido { background-color:#dcfce7 !important; }
+  #pdf-root .b-pendente { background-color:#fef3c7 !important; }
+  #pdf-root .pdf-bar-track          { background-color:#f0f0f0 !important; }
+  #pdf-root .pdf-bar-fill-red       { background-color:#e8000e !important; }
+  #pdf-root .pdf-bar-fill-yel       { background-color:#f59e0b !important; }
+  #pdf-root .pdf-bar-fill-grn       { background-color:#22c55e !important; }
+  #pdf-root .pdf-res-item::after    { background-color:inherit; }
+
+  #pdf-root { display:block !important; width:100%; font-family:'Inter',sans-serif; font-size:8.5pt; color:#111; }
+
+  /* ── HEADER BAR ── */
+  .pdf-hdr {
+    display:flex; align-items:stretch;
+    border:2px solid #e8000e; border-radius:8px;
+    overflow:hidden; margin-bottom:16px;
+  }
+  .pdf-hdr-brand {
+    background:#e8000e !important; padding:12px 20px;
+    display:flex; flex-direction:column; justify-content:center; flex-shrink:0;
+  }
+  .pdf-logo { font-family:'Barlow Condensed',sans-serif; font-size:30pt; font-weight:900; color:#fff !important; line-height:1; letter-spacing:0.03em; }
+  .pdf-logo-eyebrow { font-size:5.5pt; letter-spacing:0.32em; text-transform:uppercase; color:rgba(255,255,255,0.65) !important; margin-top:2px; }
+  .pdf-hdr-kpis { flex:1; display:grid; grid-template-columns:repeat(4,1fr); background:#fff !important; }
+  .pdf-hdr-kpi { padding:10px 14px; border-right:1px solid #f0f0f0; display:flex; flex-direction:column; justify-content:center; background:#fff !important; }
+  .pdf-hdr-kpi:last-child { border-right:none; }
+  .pdf-hdr-kpi-lbl { font-size:5.5pt; letter-spacing:0.2em; text-transform:uppercase; color:#aaa !important; margin-bottom:3px; font-weight:600; }
+  .pdf-hdr-kpi-val { font-family:'Barlow Condensed',sans-serif; font-size:16pt; font-weight:800; line-height:1; color:#111 !important; }
+  .pdf-hdr-kpi-val.red { color:#b91c1c !important; }
+  .pdf-hdr-kpi-val.grn { color:#166534 !important; }
+  .pdf-hdr-date { padding:10px 16px; border-left:1px solid #f0f0f0; display:flex; flex-direction:column; justify-content:center; align-items:flex-end; background:#fafafa !important; min-width:100px; }
+  .pdf-hdr-date-lbl { font-size:5.5pt; letter-spacing:0.15em; text-transform:uppercase; color:#aaa !important; margin-bottom:3px; }
+  .pdf-hdr-date-val { font-size:7.5pt; font-weight:700; color:#444 !important; text-align:right; }
+
+  /* ── SECTION LABELS ── */
+  .pdf-sec {
+    display:flex; align-items:center; gap:6px;
+    font-family:'Space Mono',monospace; font-size:6.5pt;
+    letter-spacing:0.22em; text-transform:uppercase; font-weight:700;
+    color:#e8000e; margin:14px 0 6px; padding-bottom:4px;
+    border-bottom:1.5px solid rgba(232,0,14,0.18);
+  }
+  .pdf-sec.grn { color:#166534; border-color:rgba(22,101,52,0.18); }
+  .pdf-sec.pur { color:#6d28d9; border-color:rgba(109,40,217,0.18); }
+
+  /* ── TABLES ── */
+  .pdf-t { width:100%; border-collapse:collapse; font-size:8pt; }
+  .pdf-t th {
+    background:#f5f5f5; color:#666; padding:5px 8px;
+    font-size:6.5pt; letter-spacing:0.1em; text-transform:uppercase;
+    border-bottom:1.5px solid #e0e0e0; text-align:left; font-weight:600; white-space:nowrap;
+  }
+  .pdf-t th.r { text-align:right; }
+  .pdf-t td { padding:5.5px 8px; border-bottom:1px solid #f2f2f2; vertical-align:middle; }
+  .pdf-t tbody tr td { background:#fff !important; }
+  .pdf-t tbody tr:nth-child(even) td { background:#fafafa !important; }
+  .pdf-t tr.prov-row td { color:#7a5c00; font-style:italic; background:#fffdf0 !important; }
+  .pdf-t .sub td { background:#f8f8f8 !important; color:#888; padding:4px 8px; font-size:7.5pt; border-top:1px solid #e8e8e8; }
+  .pdf-t .tot td { background:#fff5f5 !important; font-weight:700; border-top:2px solid #e8000e; padding:6px 8px; }
+  .pdf-t .tot.grn td { background:#f0fdf4 !important; border-top-color:#22c55e; }
+  .pdf-t .tot.pur td { background:#f5f3ff !important; border-top-color:#7c3aed; }
+
+  /* ── BADGES ── */
+  .b { display:inline-block; padding:2px 7px; border-radius:20px; font-size:6.5pt; font-weight:700; white-space:nowrap; }
+  .b-pago     { color:#166534 !important; background:#dcfce7 !important; }
+  .b-parcial  { color:#92400e !important; background:#fef3c7 !important; }
+  .b-aberto   { color:#b91c1c !important; background:#fee2e2 !important; }
+  .b-real     { color:#374151 !important; background:#f3f4f6 !important; }
+  .b-prov     { color:#7a5c00 !important; background:#fef9c3 !important; }
+  .b-recebido { color:#166534 !important; background:#dcfce7 !important; }
+  .b-pendente { color:#b45309 !important; background:#fef3c7 !important; }
+
+  /* ── UTILS ── */
+  .r   { text-align:right; }
+  .c   { text-align:center; }
+  .red { color:#b91c1c; font-weight:600; }
+  .grn { color:#166534; font-weight:600; }
+  .pur { color:#6d28d9; font-weight:600; }
+  .dim { color:#bbb; }
+  .bold { font-weight:700; }
+
+  /* ── RESUMO CARDS ── */
+  .pdf-resumo { display:grid; grid-template-columns:repeat(4,1fr); border:1.5px solid #e8e8e8; border-radius:8px; overflow:hidden; margin-top:6px; }
+  .pdf-res-item { padding:14px 14px; border-right:1px solid #f0f0f0; position:relative; overflow:hidden; background:#fff !important; }
+  .pdf-res-item:last-child { border-right:none; }
+  .pdf-res-item::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+  .pdf-res-item.rec::after  { background:#22c55e; }
+  .pdf-res-item.dep::after  { background:#e8000e; }
+  .pdf-res-item.pos::after  { background:#22c55e; }
+  .pdf-res-item.neg::after  { background:#e8000e; }
+  .pdf-res-item.prv::after  { background:#f59e0b; }
+  .pdf-res-lbl { font-size:6pt; letter-spacing:0.18em; text-transform:uppercase; color:#aaa !important; margin-bottom:7px; font-weight:600; }
+  .pdf-res-val { font-family:'Barlow Condensed',sans-serif; font-size:22pt; font-weight:800; line-height:1; color:#111 !important; }
+  .pdf-res-item.rec .pdf-res-val { color:#166534 !important; }
+  .pdf-res-item.dep .pdf-res-val { color:#b91c1c !important; }
+  .pdf-res-item.pos .pdf-res-val { color:#166534 !important; }
+  .pdf-res-item.neg .pdf-res-val { color:#b91c1c !important; }
+  .pdf-res-item.prv .pdf-res-val { color:#b45309 !important; }
+  .pdf-res-sub { font-size:6.5pt; color:#aaa !important; margin-top:5px; line-height:1.5; }
+
+  /* ── ING SUMMARY STRIP ── */
+  .pdf-ing-strip { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:8px; }
+
+  /* ── BOTTOM GRID ── */
+  .pdf-bottom { display:grid; grid-template-columns:0.9fr 1.1fr; gap:14px; margin-top:0; }
+  .pdf-ing-kpi { border:1px solid #ede9fe; border-radius:6px; padding:9px 12px; border-top:2px solid #7c3aed; background:#fff !important; }
+  .pdf-ing-kpi-lbl { font-size:5.5pt; letter-spacing:0.18em; text-transform:uppercase; color:#a78bfa !important; margin-bottom:4px; font-weight:600; }
+  .pdf-ing-kpi-val { font-family:'Barlow Condensed',sans-serif; font-size:15pt; font-weight:800; color:#6d28d9 !important; line-height:1; }
+  .pdf-ing-kpi-val.grn { color:#166534 !important; }
+  .pdf-ing-kpi-sub { font-size:6pt; color:#aaa !important; margin-top:3px; }
+
+  /* ── STATUS CARDS ── */
+  .pdf-scards { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:9px; }
+  .pdf-sc { border:1px solid #e8e8e8; border-radius:6px; padding:9px 11px; background:#fff !important; }
+  .pdf-sc-lbl { font-size:5.5pt; letter-spacing:0.16em; text-transform:uppercase; color:#aaa !important; margin-bottom:4px; font-weight:600; }
+  .pdf-sc-val { font-family:'Barlow Condensed',sans-serif; font-size:15pt; font-weight:800; color:#111 !important; line-height:1; }
+  .pdf-sc.pag .pdf-sc-val { color:#166534 !important; }
+  .pdf-sc.abe .pdf-sc-val { color:#b91c1c !important; }
+
+  /* ── PROGRESS BARS ── */
+  .pdf-bars { border:1px solid #e8e8e8; border-radius:6px; padding:11px 13px; background:#fff !important; }
+  .pdf-bar-row { margin-bottom:10px; }
+  .pdf-bar-row:last-child { margin-bottom:0; }
+  .pdf-bar-hdr { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:4px; }
+  .pdf-bar-ttl { font-size:6pt; letter-spacing:0.14em; text-transform:uppercase; color:#888 !important; font-weight:600; }
+  .pdf-bar-pct { font-family:'Barlow Condensed',sans-serif; font-size:13pt; font-weight:800; color:#e8000e !important; line-height:1; }
+  .pdf-bar-track { height:7px; background:#f0f0f0 !important; border-radius:99px; overflow:hidden; display:flex; margin-bottom:6px; }
+  .pdf-bar-fill-red { background:#e8000e !important; height:100%; }
+  .pdf-bar-fill-yel { background:#f59e0b !important; height:100%; opacity:0.7; }
+  .pdf-bar-fill-grn { background:#22c55e !important; height:100%; }
+  .pdf-bar-leg { display:flex; flex-wrap:wrap; gap:8px; }
+  .pdf-bar-li { display:flex; align-items:center; gap:4px; font-size:6pt; color:#888 !important; }
+  .pdf-bar-dot { width:7px; height:7px; border-radius:2px; flex-shrink:0; }
+
+  @page { margin:8mm 8mm; size:A4 portrait; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     SCREEN UI
+══════════════════════════════════════════════════ -->
+<div class="wrap screen-only">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="hdr-left">
+      <div>
+        <div class="eyebrow">Sistema Financeiro</div>
+        <h1>DEEP DASH</h1>
+      </div>
+      <div class="hdr-divider"></div>
+      <div class="hdr-stats">
+        <div class="hdr-stat">
+          <span class="hdr-stat-lbl">Despesas Reais</span>
+          <span class="hdr-stat-val" id="hdr-desp">R$ 6.260,00</span>
+        </div>
+        <div class="hdr-stat">
+          <span class="hdr-stat-lbl">Em Aberto</span>
+          <span class="hdr-stat-val red" id="hdr-aberto">R$ 2.510,00</span>
+        </div>
+        <div class="hdr-stat">
+          <span class="hdr-stat-lbl">Entradas</span>
+          <span class="hdr-stat-val grn" id="hdr-rec">R$ 1.620,00</span>
+        </div>
+        <div class="hdr-stat">
+          <span class="hdr-stat-lbl">Saldo Real</span>
+          <span class="hdr-stat-val red" id="hdr-saldo">R$ -4.640,00</span>
+        </div>
+      </div>
+    </div>
+    <div class="hdr-right">
+      <div class="edicao-selector">
+        <select class="edicao-select" id="edicao-select" onchange="trocarEdicao(this.value)">
+          <option value="">— selecione uma edição —</option>
+        </select>
+        <button class="btn-nova-edicao" onclick="novaEdicao()" title="Nova edição">＋</button>
+      </div>
+      <div class="sync-status" id="sync-status">⏳</div>
+      <button class="btn-pdf" onclick="gerarPDF()">⎙ Relatório PDF</button>
+      <span class="io-toast" id="io-toast"></span>
+    </div>
+  </header>
+
+  <!-- DESPESAS -->
+  <div class="sec">💸 Despesas</div>
+
+  <!-- SEÇÃO: REAIS -->
+  <div class="desp-sec-lbl">✔ Despesas Reais</div>
+  <div class="t-shell" id="desp-real-shell">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:16%">Categoria</th>
+          <th style="width:31%">Descrição</th>
+          <th class="r" style="width:13%">Valor</th>
+          <th class="c" style="width:13%">Status</th>
+          <th class="r" style="width:13%">Em Aberto</th>
+          <th style="width:4%"></th>
+        </tr>
+      </thead>
+      <tbody id="desp-real-body"><tr data-id="d_1772215726887">
+    <td><select class="tc" data-field="cat" data-id="1772215726887" data-type="d" onchange="upd(this)"><option value="">— categoria —</option><option value="Artista / DJ" selected="">Artista / DJ</option><option value="Fotógrafo / Vídeo">Fotógrafo / Vídeo</option><option value="Adereços / Decoração">Adereços / Decoração</option><option value="Aluguel do Espaço">Aluguel do Espaço</option><option value="Bebidas">Bebidas</option><option value="Alimentação">Alimentação</option><option value="Marketing">Marketing</option><option value="Segurança">Segurança</option><option value="Iluminação">Iluminação</option><option value="Som / Equipamento">Som / Equipamento</option><option value="Outros">Outros</option></select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="Bauhouse" data-field="name" data-id="1772215726887" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="4000" data-field="value" data-id="1772215726887" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts s-pago" data-field="status" data-id="1772215726887" data-type="d" onchange="upd(this)">
+      <option value="">—</option>
+      <option value="pago" selected="">✅ Pago</option>
+      <option value="parcial">🔄 Parcial</option>
+      <option value="aberto">⏳ Em Aberto</option>
+    </select></td>
+    <td><div class="av av-zero">R$ 0,00</div></td>
+    <td><button class="del" onclick="delRow(&#39;d&#39;,&#39;1772215726887&#39;)">✕</button></td>
+  </tr><tr data-id="d_1772215726888">
+    <td><select class="tc" data-field="cat" data-id="1772215726888" data-type="d" onchange="upd(this)"><option value="">— categoria —</option><option value="Artista / DJ" selected="">Artista / DJ</option><option value="Fotógrafo / Vídeo">Fotógrafo / Vídeo</option><option value="Adereços / Decoração">Adereços / Decoração</option><option value="Aluguel do Espaço">Aluguel do Espaço</option><option value="Bebidas">Bebidas</option><option value="Alimentação">Alimentação</option><option value="Marketing">Marketing</option><option value="Segurança">Segurança</option><option value="Iluminação">Iluminação</option><option value="Som / Equipamento">Som / Equipamento</option><option value="Outros">Outros</option></select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="Fit" data-field="name" data-id="1772215726888" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="700" data-field="value" data-id="1772215726888" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts s-parcial" data-field="status" data-id="1772215726888" data-type="d" onchange="upd(this)">
+      <option value="">—</option>
+      <option value="pago">✅ Pago</option>
+      <option value="parcial" selected="">🔄 Parcial</option>
+      <option value="aberto">⏳ Em Aberto</option>
+    </select></td>
+    <td><input class="ta" type="text" placeholder="quanto falta?" value="350" data-field="aberto" data-id="1772215726888" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><button class="del" onclick="delRow(&#39;d&#39;,&#39;1772215726888&#39;)">✕</button></td>
+  </tr><tr data-id="d_1772215726889">
+    <td><select class="tc" data-field="cat" data-id="1772215726889" data-type="d" onchange="upd(this)"><option value="">— categoria —</option><option value="Artista / DJ">Artista / DJ</option><option value="Fotógrafo / Vídeo" selected="">Fotógrafo / Vídeo</option><option value="Adereços / Decoração">Adereços / Decoração</option><option value="Aluguel do Espaço">Aluguel do Espaço</option><option value="Bebidas">Bebidas</option><option value="Alimentação">Alimentação</option><option value="Marketing">Marketing</option><option value="Segurança">Segurança</option><option value="Iluminação">Iluminação</option><option value="Som / Equipamento">Som / Equipamento</option><option value="Outros">Outros</option></select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="Strip" data-field="name" data-id="1772215726889" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="1200" data-field="value" data-id="1772215726889" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts s-aberto" data-field="status" data-id="1772215726889" data-type="d" onchange="upd(this)">
+      <option value="">—</option>
+      <option value="pago">✅ Pago</option>
+      <option value="parcial">🔄 Parcial</option>
+      <option value="aberto" selected="">⏳ Em Aberto</option>
+    </select></td>
+    <td><div class="av av-red">R$ 1.200,00</div></td>
+    <td><button class="del" onclick="delRow(&#39;d&#39;,&#39;1772215726889&#39;)">✕</button></td>
+  </tr><tr data-id="d_1772215726891">
+    <td><select class="tc" data-field="cat" data-id="1772215726891" data-type="d" onchange="upd(this)"><option value="">— categoria —</option><option value="Artista / DJ">Artista / DJ</option><option value="Fotógrafo / Vídeo">Fotógrafo / Vídeo</option><option value="Adereços / Decoração">Adereços / Decoração</option><option value="Aluguel do Espaço">Aluguel do Espaço</option><option value="Bebidas">Bebidas</option><option value="Alimentação">Alimentação</option><option value="Marketing">Marketing</option><option value="Segurança">Segurança</option><option value="Iluminação">Iluminação</option><option value="Som / Equipamento">Som / Equipamento</option><option value="Outros" selected="">Outros</option></select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="Soundcloud" data-field="name" data-id="1772215726891" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="210" data-field="value" data-id="1772215726891" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts s-aberto" data-field="status" data-id="1772215726891" data-type="d" onchange="upd(this)">
+      <option value="">—</option>
+      <option value="pago">✅ Pago</option>
+      <option value="parcial">🔄 Parcial</option>
+      <option value="aberto" selected="">⏳ Em Aberto</option>
+    </select></td>
+    <td><div class="av av-red">R$ 210,00</div></td>
+    <td><button class="del" onclick="delRow(&#39;d&#39;,&#39;1772215726891&#39;)">✕</button></td>
+  </tr><tr data-id="d_1772215726894">
+    <td><select class="tc" data-field="cat" data-id="1772215726894" data-type="d" onchange="upd(this)"><option value="">— categoria —</option><option value="Artista / DJ">Artista / DJ</option><option value="Fotógrafo / Vídeo">Fotógrafo / Vídeo</option><option value="Adereços / Decoração">Adereços / Decoração</option><option value="Aluguel do Espaço">Aluguel do Espaço</option><option value="Bebidas">Bebidas</option><option value="Alimentação">Alimentação</option><option value="Marketing">Marketing</option><option value="Segurança">Segurança</option><option value="Iluminação">Iluminação</option><option value="Som / Equipamento">Som / Equipamento</option><option value="Outros" selected="">Outros</option></select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="Consumação Fit" data-field="name" data-id="1772215726894" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="150" data-field="value" data-id="1772215726894" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts s-" data-field="status" data-id="1772215726894" data-type="d" onchange="upd(this)">
+      <option value="" selected="">—</option>
+      <option value="pago">✅ Pago</option>
+      <option value="parcial">🔄 Parcial</option>
+      <option value="aberto">⏳ Em Aberto</option>
+    </select></td>
+    <td><div class="av av-empty">—</div></td>
+    <td><button class="del" onclick="delRow(&#39;d&#39;,&#39;1772215726894&#39;)">✕</button></td>
+  </tr></tbody>
+      <tfoot>
+        <tr class="tot-row">
+          <td colspan="2"><span class="tot-lbl">Total Reais</span></td>
+          <td><div class="tot-val" id="td-real">R$ 6.260,00</div></td>
+          <td></td>
+          <td><div class="tot-aberto" id="td-real-ab">R$ 1.910,00</div></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <button class="add-btn" onclick="addDesp(&#39;real&#39;)">＋ &nbsp;Adicionar despesa real</button>
+
+  <!-- SEÇÃO: PROVISÕES -->
+  <div class="desp-sec-lbl prov">~ Provisões</div>
+  <div class="t-shell desp-prov-shell" id="desp-prov-shell">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:16%">Categoria</th>
+          <th style="width:31%">Descrição</th>
+          <th class="r" style="width:13%">Valor Est.</th>
+          <th class="c" style="width:13%">Status</th>
+          <th class="r" style="width:13%">Em Aberto</th>
+          <th style="width:4%"></th>
+        </tr>
+      </thead>
+      <tbody id="desp-prov-body"><tr data-id="d_1772215726890">
+    <td><select class="tc" data-field="cat" data-id="1772215726890" data-type="d" onchange="upd(this)"><option value="">— categoria —</option><option value="Artista / DJ">Artista / DJ</option><option value="Fotógrafo / Vídeo">Fotógrafo / Vídeo</option><option value="Adereços / Decoração">Adereços / Decoração</option><option value="Aluguel do Espaço">Aluguel do Espaço</option><option value="Bebidas">Bebidas</option><option value="Alimentação">Alimentação</option><option value="Marketing" selected="">Marketing</option><option value="Segurança">Segurança</option><option value="Iluminação">Iluminação</option><option value="Som / Equipamento">Som / Equipamento</option><option value="Outros">Outros</option></select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="Meta ADS" data-field="name" data-id="1772215726890" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="350" data-field="value" data-id="1772215726890" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts s-" data-field="status" data-id="1772215726890" data-type="d" onchange="upd(this)">
+      <option value="" selected="">—</option>
+      <option value="pago">✅ Pago</option>
+      <option value="parcial">🔄 Parcial</option>
+      <option value="aberto">⏳ Em Aberto</option>
+    </select></td>
+    <td><div class="av av-empty">—</div></td>
+    <td><button class="del" onclick="delRow(&#39;d&#39;,&#39;1772215726890&#39;)">✕</button></td>
+  </tr><tr data-id="d_1772215726893">
+    <td><select class="tc" data-field="cat" data-id="1772215726893" data-type="d" onchange="upd(this)"><option value="">— categoria —</option><option value="Artista / DJ">Artista / DJ</option><option value="Fotógrafo / Vídeo">Fotógrafo / Vídeo</option><option value="Adereços / Decoração">Adereços / Decoração</option><option value="Aluguel do Espaço">Aluguel do Espaço</option><option value="Bebidas">Bebidas</option><option value="Alimentação">Alimentação</option><option value="Marketing">Marketing</option><option value="Segurança">Segurança</option><option value="Iluminação">Iluminação</option><option value="Som / Equipamento">Som / Equipamento</option><option value="Outros" selected="">Outros</option></select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="Camarim Bauhouse" data-field="name" data-id="1772215726893" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="250" data-field="value" data-id="1772215726893" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts s-" data-field="status" data-id="1772215726893" data-type="d" onchange="upd(this)">
+      <option value="" selected="">—</option>
+      <option value="pago">✅ Pago</option>
+      <option value="parcial">🔄 Parcial</option>
+      <option value="aberto">⏳ Em Aberto</option>
+    </select></td>
+    <td><div class="av av-empty">—</div></td>
+    <td><button class="del" onclick="delRow(&#39;d&#39;,&#39;1772215726893&#39;)">✕</button></td>
+  </tr></tbody>
+      <tfoot>
+        <tr class="tot-row prov-tot">
+          <td colspan="2"><span class="tot-lbl">Total Provisões</span></td>
+          <td><div class="tot-val prev" id="td-prov">R$ 600,00</div></td>
+          <td></td>
+          <td><div class="tot-val prev" id="td-prov-ab">R$ 600,00</div></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <button class="add-btn add-btn-prov" onclick="addDesp(&#39;prov&#39;)">＋ &nbsp;Adicionar provisão</button>
+
+  <!-- SEÇÃO: TOTAIS -->
+  <div class="desp-totais">
+    <div class="desp-tot-item">
+      <span class="desp-tot-lbl">✔ Despesas Reais</span>
+      <span class="desp-tot-val" id="totais-real">R$ 6.260,00</span>
+      <span class="desp-tot-sub">Em aberto: <span id="totais-real-ab">R$ 1.910,00</span></span>
+    </div>
+    <div class="desp-tot-item">
+      <span class="desp-tot-lbl">~ Provisões</span>
+      <span class="desp-tot-val prev" id="totais-prov">R$ 600,00</span>
+      <span class="desp-tot-sub">Em aberto: <span id="totais-prov-ab">R$ 600,00</span></span>
+    </div>
+    <div class="desp-tot-item total">
+      <span class="desp-tot-lbl">Total Geral</span>
+      <span class="desp-tot-val" id="td-total">R$ 6.860,00</span>
+      <span class="desp-tot-sub">Em aberto: <span class="tot-aberto-inline" id="td-aberto">R$ 2.510,00</span></span>
+    </div>
+  </div>
+
+  <!-- INGRESSOS -->
+  <div class="sec" style="color:#a78bfa">🎟️ Venda de Ingressos — Ingresse</div>
+  <div class="t-shell ing-shell">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:14%">Canal</th>
+          <th class="c" style="width:10%">Qtd</th>
+          <th class="r" style="width:13%">Valor Unit.</th>
+          <th class="r" style="width:14%">Valor Bruto</th>
+          <th class="c" style="width:10%">Taxa %</th>
+          <th class="r" style="width:14%">Valor Líquido</th>
+          <th class="r" style="width:13%">Desconto Taxa</th>
+          <th style="width:8%">Notas</th>
+        </tr>
+      </thead>
+      <tbody id="ing-body"><tr data-ingid="ing-online">
+    <td><span class="ing-row-label">🎟️ Ingresso Online</span></td>
+    <td><input class="ing-num" type="text" placeholder="0" value="36" data-ingfield="qtd" data-ingid="ing-online" oninput="updIng(this)"></td>
+    <td><input class="ing-val" type="text" placeholder="0,00" value="50" data-ingfield="unit" data-ingid="ing-online" oninput="updIng(this)"></td>
+    <td><div class="ing-computed ">R$ 1.800,00</div></td>
+    <td><input class="ing-taxa" type="text" placeholder="%" value="10" data-ingfield="taxa" data-ingid="ing-online" oninput="updIng(this)" title="Taxa da plataforma em %"></td>
+    <td><div class="ing-computed green">R$ 1.620,00</div></td>
+    <td><div class="ing-computed " style="color:var(--red)">R$ 180,00</div></td>
+    <td><input class="ti" style="font-size:12px" type="text" placeholder="obs…" value="" data-ingfield="notas" data-ingid="ing-online" oninput="updIng(this)"></td>
+  </tr><tr data-ingid="ing-porta">
+    <td><span class="ing-row-label porta">🚪 Venda na Porta</span></td>
+    <td><input class="ing-num" type="text" placeholder="0" value="" data-ingfield="qtd" data-ingid="ing-porta" oninput="updIng(this)"></td>
+    <td><input class="ing-val" type="text" placeholder="0,00" value="" data-ingfield="unit" data-ingid="ing-porta" oninput="updIng(this)"></td>
+    <td><div class="ing-computed zero">—</div></td>
+    <td><div style="text-align:center;color:var(--text-dim);font-family:&#39;Space Mono&#39;,monospace;font-size:12px">—</div></td>
+    <td><div class="ing-computed zero">—</div></td>
+    <td><div class="ing-computed zero" style="color:var(--red)">—</div></td>
+    <td><input class="ti" style="font-size:12px" type="text" placeholder="obs…" value="" data-ingfield="notas" data-ingid="ing-porta" oninput="updIng(this)"></td>
+  </tr><tr data-ingid="ing-vip">
+    <td><span class="ing-row-label vip">👑 VIP / Lista</span></td>
+    <td><input class="ing-num" type="text" placeholder="0" value="10" data-ingfield="qtd" data-ingid="ing-vip" oninput="updIng(this)"></td>
+    <td><div class="ing-computed zero">—</div></td>
+    <td><div class="ing-computed zero">—</div></td>
+    <td><div style="text-align:center;color:var(--text-dim);font-family:&#39;Space Mono&#39;,monospace;font-size:12px">—</div></td>
+    <td><div class="ing-computed zero">—</div></td>
+    <td><div class="ing-computed zero">—</div></td>
+    <td><input class="ti" style="font-size:12px" type="text" placeholder="obs…" value="" data-ingfield="notas" data-ingid="ing-vip" oninput="updIng(this)"></td>
+  </tr></tbody>
+      <tfoot>
+        <tr class="tot-row" id="ing-tot-row">
+          <td><span class="tot-lbl">Total</span></td>
+          <td style="text-align:center"><div class="tot-val" id="ing-tot-qtd">46</div></td>
+          <td></td>
+          <td><div class="tot-val" id="ing-tot-bruto">R$ 1.800,00</div></td>
+          <td></td>
+          <td><div class="tot-green" id="ing-tot-liq">R$ 1.620,00</div></td>
+          <td style="text-align:right"><div class="tot-aberto" id="ing-tot-taxa">R$ 180,00</div></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- ingresso summary cards -->
+  <div class="ing-cards">
+    <div class="ing-card">
+      <div class="ing-card-lbl">Total de Pessoas</div>
+      <div class="ing-card-val" id="ic-pessoas">46</div>
+      <div class="ing-card-sub" id="ic-pessoas-sub">36 online · 0 porta · 10 vip</div>
+    </div>
+    <div class="ing-card">
+      <div class="ing-card-lbl">Receita Bruta</div>
+      <div class="ing-card-val" id="ic-bruto">R$1,8k</div>
+      <div class="ing-card-sub">antes das taxas</div>
+    </div>
+    <div class="ing-card">
+      <div class="ing-card-lbl">Receita Líquida</div>
+      <div class="ing-card-val" id="ic-liquido" style="color: var(--green);">R$1,6k</div>
+      <div class="ing-card-sub" id="ic-liq-sub">alimenta o Resumo</div>
+    </div>
+    <div class="ing-card">
+      <div class="ing-card-lbl">Taxas Pagas</div>
+      <div class="ing-card-val" id="ic-taxas">R$180</div>
+      <div class="ing-card-sub">descontadas pela plataforma</div>
+    </div>
+  </div>
+
+  <!-- ENTRADAS -->
+
+  <div class="sec green">💰 Entradas / Receitas</div>
+  <div class="t-shell income">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:18%">Fonte</th>
+          <th style="width:34%">Descrição</th>
+          <th class="r" style="width:16%">Valor Esperado</th>
+          <th class="c" style="width:16%">Status</th>
+          <th class="r" style="width:12%">Recebido</th>
+          <th style="width:4%"></th>
+        </tr>
+      </thead>
+      <tbody id="rec-body"></tbody>
+      <tfoot>
+        <tr class="tot-row">
+          <td colspan="2"><span class="tot-lbl">Total Entradas</span></td>
+          <td><div class="tot-val" id="tr-total">R$ 0,00</div></td>
+          <td></td>
+          <td><div class="tot-green" id="tr-recebido">R$ 0,00</div></td>
+          <td></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+  <button class="add-btn income-btn" onclick="addRec()">＋ &nbsp;Adicionar entrada</button>
+
+  <!-- BOTTOM GRID -->
+  <div class="btm">
+
+    <!-- SOCIOS -->
+    <div>
+      <div class="sec" style="margin-top:0">👥 Sócios</div>
+      <div class="socios-wrap" id="socios-wrap"><div class="socio-item" id="socio-item-0">
+    <div class="socio-main">
+      <input class="socio-name-input" type="text" placeholder="Nome do sócio…" value="Fernando Sales" oninput="updSocioName(0,this.value)">
+      <div class="socio-total-display " id="socio-total-0">
+        R$ 1.335,00
+      </div>
+      <div class="socio-toggle" onclick="toggleSocio(0)" title="Ver detalhes">▼</div>
+    </div>
+    <div class="socio-items-wrap" id="socio-items-0">
+      <div class="socio-items-inner">
+        <div id="socio-rows-0"></div>
+        <button class="socio-add-item" onclick="addSocioItem(0)">＋ &nbsp;Adicionar investimento</button>
+      </div>
+    </div>
+  </div><div class="socio-item" id="socio-item-1">
+    <div class="socio-main">
+      <input class="socio-name-input" type="text" placeholder="Nome do sócio…" value="Leandro Fernandes" oninput="updSocioName(1,this.value)">
+      <div class="socio-total-display " id="socio-total-1">
+        R$ 1.690,00
+      </div>
+      <div class="socio-toggle" onclick="toggleSocio(1)" title="Ver detalhes">▼</div>
+    </div>
+    <div class="socio-items-wrap" id="socio-items-1">
+      <div class="socio-items-inner">
+        <div id="socio-rows-1"></div>
+        <button class="socio-add-item" onclick="addSocioItem(1)">＋ &nbsp;Adicionar investimento</button>
+      </div>
+    </div>
+  </div><div class="socio-item" id="socio-item-2">
+    <div class="socio-main">
+      <input class="socio-name-input" type="text" placeholder="Nome do sócio…" value="Wesley Kaiki" oninput="updSocioName(2,this.value)">
+      <div class="socio-total-display " id="socio-total-2">
+        R$ 1.325,00
+      </div>
+      <div class="socio-toggle" onclick="toggleSocio(2)" title="Ver detalhes">▼</div>
+    </div>
+    <div class="socio-items-wrap" id="socio-items-2">
+      <div class="socio-items-inner">
+        <div id="socio-rows-2"></div>
+        <button class="socio-add-item" onclick="addSocioItem(2)">＋ &nbsp;Adicionar investimento</button>
+      </div>
+    </div>
+  </div><div class="socios-total-row"><span class="socios-total-lbl">Total Investido</span><span class="socios-total-val" id="s-total">R$ 4.350,00</span></div></div>
+    </div>
+
+    <!-- STATUS -->
+    <div>
+      <div class="sec" style="margin-top:0">📊 Status das Despesas</div>
+      <div class="status-col">
+        <div class="stat-trio">
+          <div class="scard tot">
+            <div class="scard-lbl">Total Reais</div>
+            <div class="scard-val" id="ss-tot">R$6,3k</div>
+            <div class="scard-sub" id="ss-cnt">7 itens</div>
+          </div>
+          <div class="scard pag">
+            <div class="scard-lbl">Pago</div>
+            <div class="scard-val" id="ss-pag">R$4,0k</div>
+            <div class="scard-sub" id="ss-pag-p">58% quitado</div>
+          </div>
+          <div class="scard abe">
+            <div class="scard-lbl">Em Aberto</div>
+            <div class="scard-val" id="ss-abe">R$2,5k</div>
+            <div class="scard-sub" id="ss-abe-p">37% pendente</div>
+          </div>
+        </div>
+
+        <!-- Real vs Provisão split -->
+        <div class="split-block">
+          <div class="split-title">Real vs Provisão</div>
+          <div class="split-track">
+            <div class="split-real" id="split-real-bar" style="width: 91.2536%;"></div>
+            <div class="split-prov" id="split-prov-bar" style="width: 8.74636%;"></div>
+          </div>
+          <div class="split-leg">
+            <div class="sl">
+              <div class="sl-dot" style="background:var(--red)"></div>
+              <span class="sl-lbl">Reais</span>
+              <span class="sl-val" id="sl-real">R$ 6.260,00</span>
+            </div>
+            <div class="sl">
+              <div class="sl-dot" style="background:var(--yellow); opacity:0.7"></div>
+              <span class="sl-lbl">Provisões</span>
+              <span class="sl-val" id="sl-prov">R$ 600,00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prog-block">
+          <div class="prog-hdr">
+            <span class="prog-lbl">Progresso de Pagamento</span>
+            <span class="prog-pct" id="pg-pct">58%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="pg-fill" style="width: 58%;"></div>
+          </div>
+          <div class="prog-leg">
+            <div class="pl"><div class="pldot" style="background:var(--green)"></div><span id="pl-pago">Pago: R$ 4.000,00</span></div>
+            <div class="pl"><div class="pldot" style="background:var(--yellow)"></div><span id="pl-parcial">Parcial: R$ 700,00</span></div>
+            <div class="pl"><div class="pldot" style="background:var(--red)"></div><span id="pl-aberto">Em aberto: R$ 1.410,00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RESUMO FINANCEIRO -->
+  <div class="resumo">
+    <div class="resumo-header">
+      <span style="font-size:17px">⚖️</span>
+      <span class="resumo-title">Resumo Financeiro</span>
+    </div>
+    <div class="resumo-body">
+      <div class="resumo-item ri-receita">
+        <div class="resumo-item-lbl">Total de Entradas</div>
+        <div class="resumo-item-val" id="rf-rec">R$1,6k</div>
+        <div class="resumo-item-sub" id="rf-rec-sub">🎟️ R$ 1.620,00 + outras R$ 0,00</div>
+      </div>
+      <div class="resumo-item ri-despesa">
+        <div class="resumo-item-lbl">Despesas Reais</div>
+        <div class="resumo-item-val" id="rf-desp">R$6,3k</div>
+        <div class="resumo-item-sub" id="rf-desp-pago">Pago: R$ 4.000,00</div>
+      </div>
+      <div class="resumo-item ri-saldo-neg" id="rf-saldo-card">
+        <div class="resumo-item-lbl">Saldo Real</div>
+        <div class="resumo-item-val" id="rf-saldo">−R$4,6k</div>
+        <div class="resumo-item-sub" id="rf-saldo-sub">por sócio: −R$1,5k</div>
+      </div>
+      <div class="resumo-item ri-saldo-neg ri-prov" id="rf-prov-card">
+        <div class="resumo-item-lbl">Saldo com Provisões</div>
+        <div class="resumo-item-val" id="rf-saldo-prov">−R$5,2k</div>
+        <div class="resumo-item-sub" id="rf-prov-sub">com provisões (R$ 600,00)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACERTO FINAL -->
+  <div class="acerto-block">
+    <div class="acerto-header">
+      <span style="font-size:16px">🤝</span>
+      <span class="acerto-title">Acerto Final</span>
+    </div>
+    <div class="acerto-totais">
+      <div class="acerto-tot-item">
+        <div class="acerto-tot-lbl">Receita Disponível</div>
+        <div class="acerto-tot-val grn" id="ac-receita">R$ 0,00</div>
+        <div class="acerto-tot-sub">total de entradas reais</div>
+      </div>
+      <div class="acerto-tot-arrow">−</div>
+      <div class="acerto-tot-item">
+        <div class="acerto-tot-lbl">Total a Devolver</div>
+        <div class="acerto-tot-val" id="ac-devolucao">R$ 0,00</div>
+        <div class="acerto-tot-sub">soma dos investimentos</div>
+      </div>
+      <div class="acerto-tot-arrow">=</div>
+      <div class="acerto-tot-item highlight">
+        <div class="acerto-tot-lbl">Lucro a Dividir</div>
+        <div class="acerto-tot-val" id="ac-lucro">R$ 0,00</div>
+        <div class="acerto-tot-sub" id="ac-lucro-sub">÷ 3 = R$ 0,00 por sócio</div>
+      </div>
+    </div>
+  <div style="overflow-x:auto;-webkit-overflow-scrolling:touch">
+    <table class="acerto-table" style="min-width:600px">
+      <thead>
+        <tr>
+          <th>Sócio</th>
+          <th class="r">Investimento</th>
+          <th class="r">Devolução</th>
+          <th class="c">Status Dev.</th>
+          <th class="r">Parte do Lucro</th>
+          <th class="c">Status Lucro</th>
+          <th class="r">Total a Receber</th>
+        </tr>
+      </thead>
+      <tbody id="acerto-body"></tbody>
+      <tfoot>
+        <tr class="acerto-tot-row">
+          <td><span class="tot-lbl">Total</span></td>
+          <td><div class="tot-val" id="ac-tot-inv">R$ 0,00</div></td>
+          <td><div class="tot-val" id="ac-tot-dev">R$ 0,00</div></td>
+          <td></td>
+          <td><div class="tot-val" id="ac-tot-lucro">R$ 0,00</div></td>
+          <td></td>
+          <td><div class="tot-val" id="ac-tot-total">R$ 0,00</div></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <!-- LUCRATIVIDADE -->
+  <div class="lucro-block">
+    <div class="lucro-header">
+      <span style="font-size:16px">💰</span>
+      <span class="lucro-title">Lucratividade</span>
+      <span class="lucro-hint">Lucro líquido dividido igualmente entre os sócios</span>
+    </div>
+    <div class="lucro-body">
+      <div class="lucro-total-col">
+        <div class="lucro-lbl">Lucro Líquido Total</div>
+        <div class="lucro-val neg" id="lucro-total">R$ -4.640,00</div>
+        <div class="lucro-sub">Entradas − Despesas Reais</div>
+        <div class="lucro-formula" id="lucro-formula">R$ 1.620,00 − R$ 6.260,00</div>
+      </div>
+      <div class="lucro-divider"></div>
+      <div class="lucro-socios-col" id="lucro-socios-grid"><div class="lucro-socio">
+        <div class="lucro-socio-nome">Fernando Sales</div>
+        <div class="lucro-socio-parte neg">R$ -1.546,67</div>
+        <div class="lucro-socio-inv">Investido: R$ 1.335,00</div>
+        <span class="lucro-socio-roi neg">-116% ROI</span>
+      </div><div class="lucro-socio">
+        <div class="lucro-socio-nome">Leandro Fernandes</div>
+        <div class="lucro-socio-parte neg">R$ -1.546,67</div>
+        <div class="lucro-socio-inv">Investido: R$ 1.690,00</div>
+        <span class="lucro-socio-roi neg">-92% ROI</span>
+      </div><div class="lucro-socio">
+        <div class="lucro-socio-nome">Wesley Kaiki</div>
+        <div class="lucro-socio-parte neg">R$ -1.546,67</div>
+        <div class="lucro-socio-inv">Investido: R$ 1.325,00</div>
+        <span class="lucro-socio-roi neg">-117% ROI</span>
+      </div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PDF ROOT — rendered fresh by JS, shown only on print
+══════════════════════════════════════════════════ -->
+<div id="pdf-root" class="pdf-only"></div>
+
+<script>
+const CATS_DESP = ['Artista / DJ','Fotógrafo / Vídeo','Adereços / Decoração','Aluguel do Espaço','Bebidas','Alimentação','Marketing','Segurança','Iluminação','Som / Equipamento','Outros'];
+const CATS_REC  = ['Venda de Ingressos','Bar / Drinks','Patrocínio','Cota de Apoio','Bilheteria Online','Outros'];
+
+const DEFAULT_ING = [
+  { id:'ing-online', label:'Ingresso Online', tipo:'online', qtd:'', unit:'', taxa:'10', notas:'' },
+  { id:'ing-porta',  label:'Venda na Porta',  tipo:'porta',  qtd:'', unit:'', taxa:'',  notas:'' },
+  { id:'ing-vip',    label:'VIP / Lista',     tipo:'vip',    qtd:'', unit:'', taxa:'',  notas:'' }
+];
+
+// ── SUPABASE ─────────────────────────────────────────────────────
+const SUPA_URL = 'https://pgryqbftrvqlshsfdntt.supabase.co';
+const SUPA_KEY = 'sb_publishable_LYIHOK7OZDLAClGZg6LjNw_ZxKw1gQh';
+const supa = supabase.createClient(SUPA_URL, SUPA_KEY);
+
+let edicaoAtualId = null;
+let saveTimer = null;
+
+function syncStatus(msg){ const el=document.getElementById('sync-status'); if(el) el.textContent=msg; }
+
+async function carregarEdicoes(){
+  const { data, error } = await supa.from('edicoes').select('id, nome, atualizado_em').order('atualizado_em', {ascending:false});
+  if(error){ syncStatus('❌'); return; }
+  const sel = document.getElementById('edicao-select');
+  sel.innerHTML = '<option value="">— selecione uma edição —</option>';
+  (data||[]).forEach(e=>{
+    const opt = document.createElement('option');
+    opt.value = e.id;
+    opt.textContent = e.nome;
+    sel.appendChild(opt);
+  });
+  // se já tinha uma edição selecionada, manter
+  if(edicaoAtualId) sel.value = edicaoAtualId;
+}
+
+async function trocarEdicao(id){
+  if(!id) return;
+  edicaoAtualId = id;
+  syncStatus('⏳');
+  const { data, error } = await supa.from('edicoes').select('dados').eq('id', id).single();
+  if(error || !data){ syncStatus('❌'); return; }
+  const d = data.dados;
+  // normalize
+  if(d.desp) d.desp.forEach(r=>{ if(r.tipo==='conf')r.tipo='real'; if(r.tipo==='prev')r.tipo='prov'; });
+  if(d.socios) d.socios.forEach(s=>{ if(!s.items) s.items=[]; });
+  if(!d.acerto) d.acerto={};
+  if(!d.ing||!Array.isArray(d.ing)||d.ing.length<3){
+    d.ing=DEFAULT_ING.map(def=>{ const sv=d.ing&&d.ing.find(r=>r.id===def.id); return sv?{...def,...sv}:{...def}; });
+  }
+  state = d;
+  renderDesp(); renderRec(); renderIng(); renderSocios(); recalc();
+  syncStatus('✅');
+}
+
+async function novaEdicao(){
+  const nome = prompt('Nome da edição (ex: 6ª Edição - Mar 2026):');
+  if(!nome||!nome.trim()) return;
+  syncStatus('⏳');
+  const dados = {
+    desp:[], rec:[],
+    socios:[{name:'',value:'',items:[]},{name:'',value:'',items:[]},{name:'',value:'',items:[]}],
+    ing: DEFAULT_ING.map(r=>({...r})),
+    acerto:{}
+  };
+  const { data, error } = await supa.from('edicoes').insert({nome:nome.trim(), dados}).select().single();
+  if(error){ syncStatus('❌'); alert('Erro ao criar edição: '+error.message); return; }
+  await carregarEdicoes();
+  document.getElementById('edicao-select').value = data.id;
+  await trocarEdicao(data.id);
+}
+
+function loadState(){ return null; } // substituído pelo Supabase
+
+function save(){
+  if(!edicaoAtualId) return;
+  clearTimeout(saveTimer);
+  syncStatus('💾');
+  saveTimer = setTimeout(async ()=>{
+    const { error } = await supa.from('edicoes')
+      .update({ dados: state, atualizado_em: new Date().toISOString() })
+      .eq('id', edicaoAtualId);
+    syncStatus(error ? '❌' : '✅');
+  }, 800); // debounce 800ms para não salvar a cada tecla
+}
+
+let state = {
+  desp: [], rec: [],
+  socios: [{name:'',value:'',items:[]},{name:'',value:'',items:[]},{name:'',value:'',items:[]}],
+  ing: DEFAULT_ING.map(r=>({...r})),
+  acerto: {}
+};
+
+let _uid = Date.now();
+function uid(){ return (++_uid).toString(); }
+function fmt(v){ return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtS(v){
+  const n=Number(v)||0, sign=n<0?'−':'', abs=Math.abs(n);
+  if(abs>=1000) return sign+'R$'+(abs/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'k';
+  return sign+'R$'+abs.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function set(id,v){ const e=document.getElementById(id); if(e)e.textContent=v; }
+
+function sCls(s){ if(s==='pago')return 's-pago'; if(s==='parcial')return 's-parcial'; if(s==='aberto')return 's-aberto'; return 's-'; }
+function siCls(s){ if(s==='recebido')return 'si-recebido'; if(s==='parcial')return 'si-parcial'; if(s==='pendente')return 'si-pendente'; return 'si-'; }
+function tipoCls(t){ return t==='prov'?'tipo-prov':'tipo-real'; }
+
+// ── INGRESSOS ───────────────────────────────────────────────────
+function renderIng(){
+  const tbody=document.getElementById('ing-body');
+  tbody.innerHTML='';
+  state.ing.forEach(r=>tbody.appendChild(buildIngRow(r)));
+  recalc();
+}
+
+function buildIngRow(row){
+  const tr=document.createElement('tr');
+  tr.dataset.ingid=row.id;
+  const isVip=row.tipo==='vip';
+  const isPorta=row.tipo==='porta';
+
+  const qtd=parse(row.qtd);
+  const unit=parse(row.unit);
+  const taxa=parse(row.taxa);
+  const bruto=isVip?0:qtd*unit;
+  const descTaxa=isVip?0:(bruto*taxa/100);
+  const liq=bruto-descTaxa;
+
+  const labelCls=isVip?'ing-row-label vip':isPorta?'ing-row-label porta':'ing-row-label';
+
+  // bruto cell
+  const brutoCell = isVip
+    ? `<div class="ing-computed zero">—</div>`
+    : `<div class="ing-computed ${bruto>0?'':'zero'}">${bruto>0?fmt(bruto):'—'}</div>`;
+
+  // taxa cell — porta sem taxa, vip sem taxa
+  const taxaCell = (isVip||isPorta)
+    ? `<div style="text-align:center;color:var(--text-dim);font-family:'Space Mono',monospace;font-size:12px">—</div>`
+    : `<input class="ing-taxa" type="text" placeholder="%" value="${esc(row.taxa)}" data-ingfield="taxa" data-ingid="${row.id}" oninput="updIng(this)" title="Taxa da plataforma em %">`;
+
+  // liquido cell
+  const liqCell = isVip
+    ? `<div class="ing-computed zero">—</div>`
+    : `<div class="ing-computed ${liq>0?'green':'zero'}">${liq>0?fmt(liq):'—'}</div>`;
+
+  // desconto cell
+  const taxaValCell = isVip
+    ? `<div class="ing-computed zero">—</div>`
+    : `<div class="ing-computed ${descTaxa>0?'':'zero'}" style="color:var(--red)">${descTaxa>0?fmt(descTaxa):'—'}</div>`;
+
+  // unit field — VIP only has qty
+  const unitCell = isVip
+    ? `<div class="ing-computed zero">—</div>`
+    : `<input class="ing-val" type="text" placeholder="0,00" value="${esc(row.unit)}" data-ingfield="unit" data-ingid="${row.id}" oninput="updIng(this)">`;
+
+  tr.innerHTML=`
+    <td><span class="${labelCls}">${isVip?'👑 ':isPorta?'🚪 ':'🎟️ '}${row.label}</span></td>
+    <td><input class="ing-num" type="text" placeholder="0" value="${esc(row.qtd)}" data-ingfield="qtd" data-ingid="${row.id}" oninput="updIng(this)"></td>
+    <td>${unitCell}</td>
+    <td>${brutoCell}</td>
+    <td>${taxaCell}</td>
+    <td>${liqCell}</td>
+    <td>${taxaValCell}</td>
+    <td><input class="ti" style="font-size:12px" type="text" placeholder="obs…" value="${esc(row.notas)}" data-ingfield="notas" data-ingid="${row.id}" oninput="updIng(this)"></td>
+  `;
+  return tr;
+}
+
+function updIng(el){
+  const id=el.dataset.ingid, field=el.dataset.ingfield;
+  const row=state.ing.find(r=>r.id===id);
+  if(!row)return;
+  row[field]=el.value;
+  save();
+  // only rebuild row on taxa/unit/qtd change (not while typing notas)
+  if(field==='notas'){ recalc(); return; }
+  const tr=el.closest('tr');
+  if(!tr||!tr.parentNode)return;
+  const newTr=buildIngRow(row);
+  tr.parentNode.replaceChild(newTr,tr);
+  // restore focus to same field type
+  const same=newTr.querySelector(`[data-ingfield="${field}"]`);
+  if(same){ same.focus(); const len=same.value.length; same.setSelectionRange(len,len); }
+  recalc();
+}
+
+function ingLiquido(){
+  let liq=0;
+  state.ing.forEach(r=>{
+    if(r.tipo==='vip')return;
+    const q=parse(r.qtd),u=parse(r.unit),t=parse(r.taxa);
+    const bruto=q*u;
+    liq+=bruto-(bruto*t/100);
+  });
+  return liq;
+}
+
+function ingStats(){
+  let qtdOnline=0,qtdPorta=0,qtdVip=0,bruto=0,liq=0,taxas=0;
+  state.ing.forEach(r=>{
+    const q=parse(r.qtd);
+    if(r.tipo==='online')qtdOnline+=q;
+    else if(r.tipo==='porta')qtdPorta+=q;
+    else if(r.tipo==='vip'){qtdVip+=q;return;}
+    const u=parse(r.unit),t=parse(r.taxa);
+    const b=q*u, desc=b*t/100;
+    bruto+=b; liq+=b-desc; taxas+=desc;
+  });
+  return {qtdOnline,qtdPorta,qtdVip,total:qtdOnline+qtdPorta+qtdVip,bruto,liq,taxas};
+}
+
+// ── DESPESAS ────────────────────────────────────────────────────
+function renderDesp(){
+  document.getElementById('desp-real-body').innerHTML='';
+  document.getElementById('desp-prov-body').innerHTML='';
+  state.desp.forEach(r=>{
+    const isProv = r.tipo==='prov';
+    document.getElementById(isProv?'desp-prov-body':'desp-real-body').appendChild(buildDespRow(r));
+  });
+  recalc();
+}
+
+function buildDespRow(row){
+  const tr=document.createElement('tr');
+  tr.dataset.id='d_'+row.id;
+  const val=parse(row.value);
+  let abertoHTML='';
+  if(row.status==='pago'){
+    abertoHTML=`<div class="av av-zero">R$ 0,00</div>`;
+  } else if(row.status==='parcial'){
+    abertoHTML=`<input class="ta" type="text" placeholder="quanto falta?" value="${esc(row.aberto)}" data-field="aberto" data-id="${row.id}" data-type="d" oninput="upd(this)" onchange="upd(this)">`;
+  } else if(row.status==='aberto'){
+    abertoHTML=`<div class="av av-red">${val>0?fmt(val):'—'}</div>`;
+  } else {
+    abertoHTML=`<div class="av av-empty">—</div>`;
+  }
+  const opts=CATS_DESP.map(c=>`<option value="${c}" ${row.cat===c?'selected':''}>${c}</option>`).join('');
+  tr.innerHTML=`
+    <td><select class="tc" data-field="cat" data-id="${row.id}" data-type="d" onchange="upd(this)"><option value="">— categoria —</option>${opts}</select></td>
+    <td><input class="ti" type="text" placeholder="Descrição…" value="${esc(row.name)}" data-field="name" data-id="${row.id}" data-type="d" oninput="upd(this)"></td>
+    <td><input class="tv" type="text" placeholder="0,00" value="${esc(row.value)}" data-field="value" data-id="${row.id}" data-type="d" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts ${sCls(row.status)}" data-field="status" data-id="${row.id}" data-type="d" onchange="upd(this)">
+      <option value="" ${!row.status?'selected':''}>—</option>
+      <option value="pago"    ${row.status==='pago'?'selected':''}>✅ Pago</option>
+      <option value="parcial" ${row.status==='parcial'?'selected':''}>🔄 Parcial</option>
+      <option value="aberto"  ${row.status==='aberto'?'selected':''}>⏳ Em Aberto</option>
+    </select></td>
+    <td>${abertoHTML}</td>
+    <td><button class="del" onclick="delRow('d','${row.id}')">✕</button></td>
+  `;
+  return tr;
+}
+
+function addDesp(tipo){
+  tipo = tipo||'real';
+  const row={id:uid(),tipo:tipo,cat:'',name:'',value:'',status:'',aberto:''};
+  state.desp.push(row); save();
+  const tbody=document.getElementById(tipo==='prov'?'desp-prov-body':'desp-real-body');
+  const tr=buildDespRow(row); tr.classList.add('row-new');
+  tbody.appendChild(tr); recalc();
+  tr.querySelector('.ti').focus();
+}
+
+// ── RECEITAS ────────────────────────────────────────────────────
+function renderRec(){
+  const tbody=document.getElementById('rec-body');
+  tbody.innerHTML='';
+  state.rec.forEach(r=>tbody.appendChild(buildRecRow(r)));
+  recalc();
+}
+
+function buildRecRow(row){
+  const tr=document.createElement('tr');
+  tr.dataset.id='r_'+row.id;
+  const val=parse(row.value);
+  let recebidoHTML='';
+  if(row.status==='recebido'){
+    recebidoHTML=`<div class="av av-grn">${val>0?fmt(val):'—'}</div>`;
+  } else if(row.status==='parcial'){
+    recebidoHTML=`<input class="ta" style="border-color:rgba(34,197,94,0.28);color:var(--green)" type="text" placeholder="quanto recebeu?" value="${esc(row.recebido)}" data-field="recebido" data-id="${row.id}" data-type="r" oninput="upd(this)" onchange="upd(this)">`;
+  } else {
+    recebidoHTML=`<div class="av av-empty">—</div>`;
+  }
+  const opts=CATS_REC.map(c=>`<option value="${c}" ${row.cat===c?'selected':''}>${c}</option>`).join('');
+  tr.innerHTML=`
+    <td><select class="tc income-cat" data-field="cat" data-id="${row.id}" data-type="r" onchange="upd(this)"><option value="">— fonte —</option>${opts}</select></td>
+    <td><input class="ti income-focus" type="text" placeholder="Descrição…" value="${esc(row.name)}" data-field="name" data-id="${row.id}" data-type="r" oninput="upd(this)"></td>
+    <td><input class="tv income-focus" type="text" placeholder="0,00" value="${esc(row.value)}" data-field="value" data-id="${row.id}" data-type="r" oninput="upd(this)" onchange="upd(this)"></td>
+    <td><select class="ts ${siCls(row.status)}" data-field="status" data-id="${row.id}" data-type="r" onchange="upd(this)">
+      <option value="" ${!row.status?'selected':''}>—</option>
+      <option value="recebido" ${row.status==='recebido'?'selected':''}>✅ Recebido</option>
+      <option value="parcial"  ${row.status==='parcial'?'selected':''}>🔄 Parcial</option>
+      <option value="pendente" ${row.status==='pendente'?'selected':''}>⏳ Pendente</option>
+    </select></td>
+    <td>${recebidoHTML}</td>
+    <td><button class="del" onclick="delRow('r','${row.id}')">✕</button></td>
+  `;
+  return tr;
+}
+
+function addRec(){
+  const row={id:uid(),cat:'',name:'',value:'',status:'',recebido:''};
+  state.rec.push(row); save();
+  const tbody=document.getElementById('rec-body');
+  const tr=buildRecRow(row); tr.classList.add('row-new');
+  tbody.appendChild(tr); recalc();
+  tr.querySelector('.ti').focus();
+}
+
+// ── UPDATE / DELETE ─────────────────────────────────────────────
+function delRow(type,id){
+  if(type==='d') state.desp=state.desp.filter(r=>String(r.id)!==String(id));
+  else           state.rec =state.rec.filter(r=>String(r.id)!==String(id));
+  save();
+  document.querySelector(`tr[data-id="${type}_${id}"]`)?.remove();
+  recalc();
+}
+
+function upd(el){
+  const id=el.dataset.id, field=el.dataset.field, type=el.dataset.type, val=el.value;
+  const arr=type==='d'?state.desp:state.rec;
+  const row=arr.find(r=>String(r.id)===String(id));
+  if(!row)return;
+  row[field]=val;
+  if(field==='status'||field==='tipo'){
+    const tr=el.closest('tr');
+    tr.parentNode.replaceChild(type==='d'?buildDespRow(row):buildRecRow(row), tr);
+  }
+  if(field==='value'){
+    const tr=el.closest('tr');
+    if(tr&&type==='d'&&row.status==='aberto'){ const d=tr.querySelector('.av-red'); if(d)d.textContent=parse(val)>0?fmt(parse(val)):'—'; }
+    if(tr&&type==='r'&&row.status==='recebido'){ const d=tr.querySelector('.av-grn'); if(d)d.textContent=parse(val)>0?fmt(parse(val)):'—'; }
+  }
+  save(); recalc();
+}
+
+// ── RECALC ──────────────────────────────────────────────────────
+function recalc(){
+  let dReal=0, dProv=0, dRealAb=0, dProvAb=0;
+  let dPago=0, dParcial=0, dAberto=0, dAbertoReal=0;
+  const cnt=state.desp.length;
+
+  state.desp.forEach(r=>{
+    const v=parse(r.value);
+    const isReal=(!r.tipo||r.tipo==='real');
+    if(isReal) dReal+=v; else dProv+=v;
+
+    let ab=0;
+    if(r.status==='pago'){ dPago+=v; ab=0; }
+    else if(r.status==='parcial'){ dParcial+=v; const va=parse(r.aberto); ab=va>0?va:v; dAbertoReal+=ab; }
+    else if(r.status==='aberto'){ dAberto+=v; ab=v; dAbertoReal+=v; }
+    else{ ab=v; dAbertoReal+=v; }
+
+    if(isReal) dRealAb+=ab; else dProvAb+=ab;
+  });
+
+  const dTotal=dReal+dProv;
+  const pct=dTotal>0?Math.round(dPago/dTotal*100):0;
+
+  // RECEITAS (outras entradas)
+  let rTotal=0, rRecebido=0;
+  state.rec.forEach(r=>{
+    const v=parse(r.value); rTotal+=v;
+    if(r.status==='recebido'){ rRecebido+=v; }
+    else if(r.status==='parcial'){ const vr=parse(r.recebido); rRecebido+=vr>0?vr:0; }
+  });
+
+  // INGRESSOS
+  const ing=ingStats();
+  renderIngSummary(ing);
+
+  // TOTAL ENTRADAS = ingressos líquido + outras entradas
+  const totalEntradas = ing.liq + rTotal;
+  const saldoReal  = totalEntradas - dReal;
+  const saldoProv  = totalEntradas - (dReal+dProv);
+
+  // ─ header
+  set('hdr-desp',   fmt(dReal));
+  set('hdr-aberto', fmt(dAbertoReal));
+  set('hdr-rec',    fmt(totalEntradas));
+  const hdrEl=document.getElementById('hdr-saldo');
+  if(hdrEl){ hdrEl.textContent=fmt(saldoReal); hdrEl.className='hdr-stat-val '+(saldoReal>=0?'grn':'red'); }
+
+  // ─ despesas table
+  set('td-real',    fmt(dReal));
+  set('td-real-ab', fmt(dRealAb));
+  set('td-prov',    fmt(dProv));
+  set('td-prov-ab', fmt(dProvAb));
+  set('td-total',   fmt(dTotal));
+  set('td-aberto',  fmt(dAbertoReal));
+  // totais block
+  set('totais-real',    fmt(dReal));
+  set('totais-real-ab', fmt(dRealAb));
+  set('totais-prov',    fmt(dProv));
+  set('totais-prov-ab', fmt(dProvAb));
+
+  const realRow=document.getElementById('subtot-real-row');
+  const provRow=document.getElementById('subtot-prov-row');
+  if(realRow) realRow.style.display=dReal>0?'':'none';
+  if(provRow) provRow.style.display=dProv>0?'':'none';
+
+  // ─ receitas
+  set('tr-total',    fmt(rTotal));
+  set('tr-recebido', fmt(rRecebido));
+
+  // ─ status cards
+  set('ss-tot', fmtS(dReal));
+  set('ss-pag', fmtS(dPago));
+  set('ss-abe', fmtS(dAbertoReal));
+  set('ss-cnt', cnt+(cnt===1?' item':' itens'));
+  set('ss-pag-p', (dTotal>0?Math.round(dPago/dTotal*100):0)+'% quitado');
+  set('ss-abe-p', (dTotal>0?Math.round(dAbertoReal/dTotal*100):0)+'% pendente');
+  set('pg-pct', pct+'%');
+  document.getElementById('pg-fill').style.width=pct+'%';
+  set('pl-pago',    'Pago: '+fmt(dPago));
+  set('pl-parcial', 'Parcial: '+fmt(dParcial));
+  set('pl-aberto',  'Em aberto: '+fmt(dAberto));
+
+  // ─ split bar
+  const splitTotal=dTotal||1;
+  document.getElementById('split-real-bar').style.width=(dReal/splitTotal*100)+'%';
+  document.getElementById('split-prov-bar').style.width=(dProv/splitTotal*100)+'%';
+  set('sl-real', fmt(dReal));
+  set('sl-prov', fmt(dProv));
+
+  // ─ resumo
+  const recSub = ing.liq>0
+    ? `🎟️ ${fmt(ing.liq)} + outras ${fmt(rTotal)}`
+    : `Recebido: ${fmt(rRecebido)}`;
+  set('rf-rec',       fmtS(totalEntradas));
+  set('rf-rec-sub',   recSub);
+  set('rf-desp',      fmtS(dReal));
+  set('rf-desp-pago', 'Pago: '+fmt(dPago));
+  set('rf-saldo',     fmtS(saldoReal));
+  set('rf-saldo-sub', 'por sócio: '+fmtS(saldoReal/3));
+  set('rf-saldo-prov',fmtS(saldoProv));
+  set('rf-prov-sub',  'com provisões ('+fmt(dProv)+')');
+
+  const sc=document.getElementById('rf-saldo-card');
+  if(sc) sc.className='resumo-item '+(saldoReal>=0?'ri-saldo-pos':'ri-saldo-neg');
+  const scp=document.getElementById('rf-prov-card');
+  if(scp) scp.className='resumo-item '+(saldoProv>=0?'ri-saldo-pos ri-prov':'ri-saldo-neg ri-prov');
+
+  // ─ acerto final
+  const totalInvest = state.socios.reduce((sum,s)=>{
+    return sum + (s.items&&s.items.length ? s.items.reduce((a,it)=>a+parse(it.value),0) : parse(s.value||0));
+  },0);
+  const lucroAcerto = saldoReal - totalInvest;
+  const lucroPorSocio = lucroAcerto / 3;
+  set('ac-receita',   fmt(totalEntradas));
+  set('ac-devolucao', fmt(totalInvest));
+  const acLucroEl = document.getElementById('ac-lucro');
+  if(acLucroEl){ acLucroEl.textContent=fmt(lucroAcerto); acLucroEl.className='acerto-tot-val'+(lucroAcerto<0?' neg':''); }
+  set('ac-lucro-sub', '÷ 3 = '+fmt(lucroPorSocio)+' por sócio');
+  set('ac-tot-inv',   fmt(totalInvest));
+  set('ac-tot-dev',   fmt(totalInvest));
+  set('ac-tot-lucro', fmt(lucroAcerto));
+  set('ac-tot-total', fmt(totalInvest + lucroAcerto));
+  if(!state.acerto) state.acerto={};
+  const acBody = document.getElementById('acerto-body');
+  if(acBody){
+    acBody.innerHTML = state.socios.map((s,i)=>{
+      const inv = s.items&&s.items.length ? s.items.reduce((a,it)=>a+parse(it.value),0) : parse(s.value||0);
+      const total = inv + lucroPorSocio;
+      const stDev   = (state.acerto[i]||{}).dev   || '';
+      const stLucro = (state.acerto[i]||{}).lucro || '';
+      return `<tr>
+        <td><span class="acerto-nome">${esc(s.name||'Sócio '+(i+1))}</span></td>
+        <td class="r">${fmt(inv)}</td>
+        <td class="r">${fmt(inv)}</td>
+        <td class="c"><button class="ac-status ${stDev==='pago'?'pago':''}" onclick="toggleAcerto(${i},'dev')">${stDev==='pago'?'✅ Pago':'⏳ Pendente'}</button></td>
+        <td class="r">${fmt(lucroPorSocio)}</td>
+        <td class="c"><button class="ac-status ${stLucro==='pago'?'pago':''}" onclick="toggleAcerto(${i},'lucro')">${stLucro==='pago'?'✅ Pago':'⏳ Pendente'}</button></td>
+        <td class="r"><strong>${fmt(total)}</strong></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ─ lucratividade
+  const lucroTotal = saldoReal;
+  const lucroPS = lucroTotal / 3;
+  const lucroEl = document.getElementById('lucro-total');
+  if(lucroEl){ lucroEl.textContent=fmt(lucroTotal); lucroEl.className='lucro-val'+(lucroTotal<0?' neg':''); }
+  set('lucro-formula', fmt(totalEntradas)+' − '+fmt(dReal));
+  const grid = document.getElementById('lucro-socios-grid');
+  if(grid){
+    grid.innerHTML = state.socios.map(s=>{
+      const inv = s.items&&s.items.length ? s.items.reduce((a,it)=>a+parse(it.value),0) : parse(s.value||0);
+      const roi = inv>0 ? Math.round((lucroPS/inv)*100) : null;
+      const roiHTML = roi!==null
+        ? `<span class="lucro-socio-roi${roi<0?' neg':''}">${roi>=0?'+':''}${roi}% ROI</span>`
+        : '';
+      return `<div class="lucro-socio">
+        <div class="lucro-socio-nome">${esc(s.name||'Sócio')}</div>
+        <div class="lucro-socio-parte${lucroPS<0?' neg':''}">${fmt(lucroPS)}</div>
+        <div class="lucro-socio-inv">Investido: ${inv>0?fmt(inv):'—'}</div>
+        ${roiHTML}
+      </div>`;
+    }).join('');
+  }
+}
+
+function toggleAcerto(idx, campo){
+  if(!state.acerto) state.acerto={};
+  if(!state.acerto[idx]) state.acerto[idx]={};
+  state.acerto[idx][campo] = state.acerto[idx][campo]==='pago' ? '' : 'pago';
+  save(); recalc();
+}
+
+function renderIngSummary(ing){
+  // table totals
+  let totQtd=0, totBruto=0, totLiq=0, totTaxa=0;
+  state.ing.forEach(r=>{
+    const q=parse(r.qtd); totQtd+=q;
+    if(r.tipo==='vip')return;
+    const u=parse(r.unit),t=parse(r.taxa);
+    const b=q*u, desc=b*t/100;
+    totBruto+=b; totLiq+=b-desc; totTaxa+=desc;
+  });
+  set('ing-tot-qtd',   totQtd||'0');
+  set('ing-tot-bruto', fmt(totBruto));
+  set('ing-tot-liq',   fmt(totLiq));
+  set('ing-tot-taxa',  fmt(totTaxa));
+
+  // summary cards
+  set('ic-pessoas', ing.total||'0');
+  set('ic-pessoas-sub', `${ing.qtdOnline} online · ${ing.qtdPorta} porta · ${ing.qtdVip} vip`);
+  set('ic-bruto',  fmtS(ing.bruto));
+  set('ic-liquido',fmtS(ing.liq));
+  set('ic-taxas',  fmtS(ing.taxas));
+
+  // color liquido card
+  const card=document.querySelector('.ing-cards .ing-card:nth-child(3) .ing-card-val');
+  if(card) card.style.color=ing.liq>0?'var(--green)':'#c4b5fd';
+}
+
+// ── SOCIOS ──────────────────────────────────────────────────────
+function renderSocios(){
+  const wrap = document.getElementById('socios-wrap');
+  wrap.innerHTML = '';
+  state.socios.forEach((s,i) => wrap.appendChild(buildSocioEl(s,i)));
+  // total row
+  const tot = document.createElement('div');
+  tot.className = 'socios-total-row';
+  tot.innerHTML = `<span class="socios-total-lbl">Total Investido</span><span class="socios-total-val" id="s-total">R$ 0,00</span>`;
+  wrap.appendChild(tot);
+  updSociosTotal();
+}
+
+function buildSocioEl(s, i){
+  const totalSocio = s.items && s.items.length
+    ? s.items.reduce((sum,it)=>sum+parse(it.value),0)
+    : parse(s.value);
+
+  const div = document.createElement('div');
+  div.className = 'socio-item';
+  div.id = `socio-item-${i}`;
+
+  // build items rows html
+  const itemsHtml = (s.items||[]).map((it,j) => `
+    <div class="socio-item-row">
+      <input class="socio-item-desc" type="text" placeholder="Ex: Meta Ads, Cachê…"
+        value="${esc(it.desc)}"
+        oninput="updSocioItem(${i},${j},'desc',this.value)">
+      <input class="socio-item-val" type="text" placeholder="0,00"
+        value="${esc(it.value)}"
+        oninput="updSocioItem(${i},${j},'value',this.value)">
+      <button class="socio-item-del" onclick="delSocioItem(${i},${j})">✕</button>
+    </div>`).join('');
+
+  div.innerHTML = `
+    <div class="socio-main">
+      <input class="socio-name-input" type="text" placeholder="Nome do sócio…"
+        value="${esc(s.name)}"
+        oninput="updSocioName(${i},this.value)">
+      <div class="socio-total-display ${totalSocio>0?'':'zero'}" id="socio-total-${i}">
+        ${totalSocio>0 ? fmt(totalSocio) : '—'}
+      </div>
+      <div class="socio-toggle" onclick="toggleSocio(${i})" title="Ver detalhes">▼</div>
+    </div>
+    <div class="socio-items-wrap" id="socio-items-${i}">
+      <div class="socio-items-inner">
+        <div id="socio-rows-${i}">${itemsHtml}</div>
+        <button class="socio-add-item" onclick="addSocioItem(${i})">＋ &nbsp;Adicionar investimento</button>
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function toggleSocio(i){
+  const el = document.getElementById(`socio-item-${i}`);
+  el.classList.toggle('open');
+}
+
+function updSocioName(i, val){
+  state.socios[i].name = val;
+  save();
+}
+
+function updSocioItem(i, j, field, val){
+  state.socios[i].items[j][field] = val;
+  save();
+  // update this socio's total display
+  const total = state.socios[i].items.reduce((sum,it)=>sum+parse(it.value),0);
+  const disp = document.getElementById(`socio-total-${i}`);
+  if(disp){
+    disp.textContent = total>0 ? fmt(total) : '—';
+    disp.className = 'socio-total-display'+(total>0?'':' zero');
+  }
+  updSociosTotal();
+}
+
+function addSocioItem(i){
+  if(!state.socios[i].items) state.socios[i].items=[];
+  const j = state.socios[i].items.length;
+  state.socios[i].items.push({desc:'',value:''});
+  save();
+  // append new row without full re-render
+  const rows = document.getElementById(`socio-rows-${i}`);
+  const div = document.createElement('div');
+  div.className = 'socio-item-row';
+  div.innerHTML = `
+    <input class="socio-item-desc" type="text" placeholder="Ex: Meta Ads, Cachê…"
+      value="" oninput="updSocioItem(${i},${j},'desc',this.value)">
+    <input class="socio-item-val" type="text" placeholder="0,00"
+      value="" oninput="updSocioItem(${i},${j},'value',this.value)">
+    <button class="socio-item-del" onclick="delSocioItem(${i},${j})">✕</button>
+  `;
+  rows.appendChild(div);
+  div.querySelector('.socio-item-desc').focus();
+  // expand if not already open
+  document.getElementById(`socio-item-${i}`).classList.add('open');
+}
+
+function delSocioItem(i, j){
+  state.socios[i].items.splice(j,1);
+  save();
+  // rebuild just this socio's rows
+  const rows = document.getElementById(`socio-rows-${i}`);
+  rows.innerHTML = state.socios[i].items.map((it,jj)=>`
+    <div class="socio-item-row">
+      <input class="socio-item-desc" type="text" placeholder="Ex: Meta Ads, Cachê…"
+        value="${esc(it.desc)}" oninput="updSocioItem(${i},${jj},'desc',this.value)">
+      <input class="socio-item-val" type="text" placeholder="0,00"
+        value="${esc(it.value)}" oninput="updSocioItem(${i},${jj},'value',this.value)">
+      <button class="socio-item-del" onclick="delSocioItem(${i},${jj})">✕</button>
+    </div>`).join('');
+  const total = state.socios[i].items.reduce((sum,it)=>sum+parse(it.value),0);
+  const disp = document.getElementById(`socio-total-${i}`);
+  if(disp){ disp.textContent = total>0?fmt(total):'—'; disp.className='socio-total-display'+(total>0?'':' zero'); }
+  updSociosTotal();
+}
+
+function updSociosTotal(){
+  const total = state.socios.reduce((sum,s)=>{
+    const t = s.items&&s.items.length ? s.items.reduce((a,it)=>a+parse(it.value),0) : parse(s.value);
+    return sum+t;
+  },0);
+  set('s-total', fmt(total));
+}
+
+// ── EXPORT / IMPORT ─────────────────────────────────────────────
+function exportJSON(){
+  // backup local ainda disponível
+  const blob=new Blob([JSON.stringify({version:2,exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const sel=document.getElementById('edicao-select');
+  const nome=(sel.options[sel.selectedIndex]?.text||'deepdash').replace(/\s+/g,'_').toLowerCase().replace(/[^a-z0-9_]/g,'');
+  a.download=`${nome}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(a.href);
+  toast('✓ backup salvo','ok');
+}
+
+function toast(msg,type){
+  const el=document.getElementById('io-toast');
+  el.textContent=msg; el.className='io-toast '+type+' show';
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ── PDF GENERATION ───────────────────────────────────────────────
+function gerarPDF(){
+  // ── números ──────────────────────────────────────────────────
+  let dReal=0,dProv=0,dPago=0,dParcial=0,dAberto=0,dAbertoReal=0;
+  state.desp.forEach(r=>{
+    const v=parse(r.value), isReal=(!r.tipo||r.tipo==='real');
+    if(isReal)dReal+=v; else dProv+=v;
+    if(r.status==='pago')      { dPago+=v; }
+    else if(r.status==='parcial'){ dParcial+=v; const va=parse(r.aberto); dAbertoReal+=va>0?va:v; }
+    else if(r.status==='aberto'){ dAberto+=v; dAbertoReal+=v; }
+    else dAbertoReal+=v;
+  });
+  let rTotal=0,rRecebido=0;
+  state.rec.forEach(r=>{
+    const v=parse(r.value); rTotal+=v;
+    if(r.status==='recebido') rRecebido+=v;
+    else if(r.status==='parcial'){ const vr=parse(r.recebido); rRecebido+=vr>0?vr:0; }
+  });
+  const ingS      = ingStats();
+  const dTotal    = dReal+dProv;
+  const totEntradas = ingS.liq+rTotal;
+  const saldoReal = totEntradas-dReal;
+  const saldoProv = totEntradas-dTotal;
+  const pctPag    = dTotal>0?Math.round(dPago/dTotal*100):0;
+  const sInvest = state.socios.reduce((sum,s)=>{
+    const t = s.items&&s.items.length ? s.items.reduce((a,it)=>a+parse(it.value),0) : parse(s.value||0);
+    return sum+t;
+  },0);
+  const dRealCnt  = state.desp.filter(r=>!r.tipo||r.tipo==='real').length;
+  const dProvCnt  = state.desp.filter(r=>r.tipo==='prov').length;
+
+  // ── helpers ──────────────────────────────────────────────────
+  const R = v => `<span class="r">${v}</span>`;
+  const badge = (cls,lbl) => `<span class="b ${cls}">${lbl}</span>`;
+  const statusBadge = s => {
+    if(!s) return '<span class="dim">—</span>';
+    const m={pago:['b-pago','Pago'],parcial:['b-parcial','Parcial'],aberto:['b-aberto','Em Aberto'],recebido:['b-recebido','Recebido'],pendente:['b-pendente','Pendente']};
+    return m[s]?badge(m[s][0],m[s][1]):'';
+  };
+  const tipoBadge = t => (!t||t==='real') ? badge('b-real','✔ Real') : badge('b-prov','~ Provisão');
+  const abertoCell = r => {
+    const v=parse(r.value);
+    if(r.status==='pago') return '<span class="dim">R$ 0,00</span>';
+    if(r.status==='parcial'){ const va=parse(r.aberto); return `<span class="red">${fmt(va>0?va:v)}</span>`; }
+    if(r.status==='aberto') return `<span class="red">${fmt(v)}</span>`;
+    return '<span class="dim">—</span>';
+  };
+  const pBar = (pct,cls) => `<div class="pdf-bar-track"><div class="${cls}" style="width:${Math.min(pct,100)}%"></div></div>`;
+  const date = new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+  const saldoRCls = saldoReal>=0?'pos':'neg';
+  const saldoPCls = saldoProv>=0?'pos':'neg';
+
+  // ── linhas tabelas ────────────────────────────────────────────
+  const despRows = state.desp.map(r=>`
+    <tr class="${r.tipo==='prov'?'prov-row':''}">
+      <td>${tipoBadge(r.tipo)}</td>
+      <td>${esc(r.cat||'—')}</td>
+      <td>${esc(r.name||'—')}</td>
+      <td class="r">${r.value?fmt(parse(r.value)):'—'}</td>
+      <td class="r">${statusBadge(r.status)}</td>
+      <td class="r">${abertoCell(r)}</td>
+    </tr>`).join('');
+
+  const recRows = state.rec.map(r=>{
+    let rv='<span class="dim">—</span>';
+    if(r.status==='recebido') rv=`<span class="grn">${fmt(parse(r.value))}</span>`;
+    else if(r.status==='parcial'){ const vr=parse(r.recebido); rv=`<span class="grn">${fmt(vr>0?vr:0)}</span>`; }
+    return `<tr>
+      <td>${esc(r.cat||'—')}</td>
+      <td>${esc(r.name||'—')}</td>
+      <td class="r">${r.value?fmt(parse(r.value)):'—'}</td>
+      <td class="r">${statusBadge(r.status)}</td>
+      <td class="r">${rv}</td>
+    </tr>`;
+  }).join('');
+
+  const ingRows = state.ing.map(r=>{
+    const isVip=r.tipo==='vip', q=parse(r.qtd), u=parse(r.unit), t=parse(r.taxa);
+    const bruto=isVip?0:q*u, desc=isVip?0:bruto*t/100, liq=bruto-desc;
+    const icon = r.tipo==='vip'?'👑':r.tipo==='porta'?'🚪':'🎟️';
+    return `<tr>
+      <td><strong>${icon} ${r.label}</strong></td>
+      <td class="c">${q||'—'}</td>
+      <td class="r">${isVip||!u?'<span class="dim">—</span>':fmt(u)}</td>
+      <td class="r">${isVip||!bruto?'<span class="dim">—</span>':fmt(bruto)}</td>
+      <td class="c">${isVip||r.tipo==='porta'?'<span class="dim">—</span>':(r.taxa?r.taxa+'%':'<span class="dim">—</span>')}</td>
+      <td class="r">${isVip||!desc?'<span class="dim">—</span>':`<span class="red">${fmt(desc)}</span>`}</td>
+      <td class="r">${isVip||!liq?'<span class="dim">—</span>':`<span class="grn bold">${fmt(liq)}</span>`}</td>
+    </tr>`;
+  }).join('');
+
+  const sociosRows = state.socios.map(s=>{
+    const total = s.items&&s.items.length ? s.items.reduce((a,it)=>a+parse(it.value),0) : parse(s.value);
+    const itemRows = s.items&&s.items.length ? s.items.map(it=>`
+      <tr>
+        <td style="padding-left:22px;color:#888;font-size:7.5pt">↳ ${esc(it.desc||'—')}</td>
+        <td class="r" style="color:#888;font-size:7.5pt">${it.value?fmt(parse(it.value)):'—'}</td>
+      </tr>`).join('') : '';
+    return `
+      <tr>
+        <td class="bold">${esc(s.name||'—')}</td>
+        <td class="r bold">${total>0?fmt(total):'R$ 0,00'}</td>
+      </tr>${itemRows}`;
+  }).join('');
+
+  // ── HTML ─────────────────────────────────────────────────────
+  document.getElementById('pdf-root').innerHTML = `
+
+    <!-- ══ HEADER ══ -->
+    <div class="pdf-hdr">
+      <div class="pdf-hdr-brand">
+        <div class="pdf-logo">DEEP DASH</div>
+        <div class="pdf-logo-eyebrow">Sistema Financeiro</div>
+      </div>
+      <div class="pdf-hdr-kpis">
+        <div class="pdf-hdr-kpi">
+          <div class="pdf-hdr-kpi-lbl">Total Entradas</div>
+          <div class="pdf-hdr-kpi-val grn">${fmtS(totEntradas)}</div>
+        </div>
+        <div class="pdf-hdr-kpi">
+          <div class="pdf-hdr-kpi-lbl">Despesas Reais</div>
+          <div class="pdf-hdr-kpi-val red">${fmtS(dReal)}</div>
+        </div>
+        <div class="pdf-hdr-kpi">
+          <div class="pdf-hdr-kpi-lbl">Em Aberto</div>
+          <div class="pdf-hdr-kpi-val red">${fmtS(dAbertoReal)}</div>
+        </div>
+        <div class="pdf-hdr-kpi">
+          <div class="pdf-hdr-kpi-lbl">Saldo Real</div>
+          <div class="pdf-hdr-kpi-val ${saldoReal>=0?'grn':'red'}">${fmtS(saldoReal)}</div>
+        </div>
+      </div>
+      <div class="pdf-hdr-date">
+        <div class="pdf-hdr-date-lbl">Gerado em</div>
+        <div class="pdf-hdr-date-val">${date}</div>
+      </div>
+    </div>
+
+    <!-- ══ INGRESSOS ══ -->
+    <div class="pdf-sec pur">🎟️ Venda de Ingressos — Ingresse</div>
+    <table class="pdf-t">
+      <thead><tr>
+        <th style="width:20%">Canal</th>
+        <th class="c" style="width:8%">Qtd</th>
+        <th class="r" style="width:14%">Valor Unit.</th>
+        <th class="r" style="width:14%">Valor Bruto</th>
+        <th class="c" style="width:8%">Taxa</th>
+        <th class="r" style="width:14%">Desconto</th>
+        <th class="r" style="width:14%">Valor Líquido</th>
+      </tr></thead>
+      <tbody>${ingRows}</tbody>
+      <tfoot>
+        <tr class="tot pur">
+          <td class="bold">TOTAL</td>
+          <td class="c bold">${ingS.total||'—'}</td>
+          <td></td>
+          <td class="r bold">${fmt(ingS.bruto)}</td>
+          <td></td>
+          <td class="r red">${fmt(ingS.taxas)}</td>
+          <td class="r grn bold">${fmt(ingS.liq)}</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="pdf-ing-strip">
+      <div class="pdf-ing-kpi">
+        <div class="pdf-ing-kpi-lbl">Total Pessoas</div>
+        <div class="pdf-ing-kpi-val">${ingS.total||0}</div>
+        <div class="pdf-ing-kpi-sub">${ingS.qtdOnline} online · ${ingS.qtdPorta} porta · ${ingS.qtdVip} vip</div>
+      </div>
+      <div class="pdf-ing-kpi">
+        <div class="pdf-ing-kpi-lbl">Receita Bruta</div>
+        <div class="pdf-ing-kpi-val">${fmtS(ingS.bruto)}</div>
+        <div class="pdf-ing-kpi-sub">antes das taxas</div>
+      </div>
+      <div class="pdf-ing-kpi">
+        <div class="pdf-ing-kpi-lbl">Receita Líquida</div>
+        <div class="pdf-ing-kpi-val grn">${fmtS(ingS.liq)}</div>
+        <div class="pdf-ing-kpi-sub">entra no saldo</div>
+      </div>
+      <div class="pdf-ing-kpi">
+        <div class="pdf-ing-kpi-lbl">Taxas Pagas</div>
+        <div class="pdf-ing-kpi-val" style="color:#b91c1c">${fmtS(ingS.taxas)}</div>
+        <div class="pdf-ing-kpi-sub">descontadas pela plataforma</div>
+      </div>
+    </div>
+
+    <!-- ══ DESPESAS ══ -->
+    <div class="pdf-sec">💸 Despesas</div>
+    <table class="pdf-t">
+      <thead><tr>
+        <th style="width:9%">Tipo</th>
+        <th style="width:15%">Categoria</th>
+        <th style="width:30%">Descrição</th>
+        <th class="r" style="width:13%">Valor</th>
+        <th class="r" style="width:13%">Status</th>
+        <th class="r" style="width:13%">Em Aberto</th>
+      </tr></thead>
+      <tbody>${despRows||'<tr><td colspan="6" style="text-align:center;color:#bbb;padding:10px">Nenhuma despesa registrada</td></tr>'}</tbody>
+      <tfoot>
+        ${dRealCnt>0?`<tr class="sub"><td colspan="3">✔ Subtotal Despesas Reais</td><td class="r">${fmt(dReal)}</td><td></td><td></td></tr>`:''}
+        ${dProvCnt>0?`<tr class="sub"><td colspan="3" style="color:#7a5c00">~ Subtotal Provisões</td><td class="r" style="color:#7a5c00">${fmt(dProv)}</td><td></td><td></td></tr>`:''}
+        <tr class="tot">
+          <td colspan="3" class="bold">TOTAL GERAL</td>
+          <td class="r bold">${fmt(dTotal)}</td>
+          <td></td>
+          <td class="r red">${fmt(dAbertoReal)} em aberto</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- ══ ENTRADAS / RECEITAS ══ -->
+    <div class="pdf-sec grn">💰 Entradas / Outras Receitas</div>
+    <table class="pdf-t">
+      <thead><tr>
+        <th style="width:18%">Fonte</th>
+        <th style="width:34%">Descrição</th>
+        <th class="r" style="width:16%">Valor Esperado</th>
+        <th class="r" style="width:16%">Status</th>
+        <th class="r" style="width:16%">Recebido</th>
+      </tr></thead>
+      <tbody>${recRows||'<tr><td colspan="5" style="text-align:center;color:#bbb;padding:10px">Nenhuma entrada registrada</td></tr>'}</tbody>
+      <tfoot>
+        <tr class="tot grn">
+          <td colspan="2" class="bold">TOTAL OUTRAS RECEITAS</td>
+          <td class="r bold">${fmt(rTotal)}</td>
+          <td></td>
+          <td class="r grn bold">${fmt(rRecebido)} recebido</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <!-- ══ RESUMO FINANCEIRO ══ -->
+    <div class="pdf-sec">⚖️ Resumo Financeiro</div>
+    <div class="pdf-resumo">
+      <div class="pdf-res-item rec">
+        <div class="pdf-res-lbl">Total de Entradas</div>
+        <div class="pdf-res-val">${fmtS(totEntradas)}</div>
+        <div class="pdf-res-sub">🎟️ Ingressos: ${fmt(ingS.liq)}<br>💰 Outras: ${fmt(rTotal)}</div>
+      </div>
+      <div class="pdf-res-item dep">
+        <div class="pdf-res-lbl">Despesas Reais</div>
+        <div class="pdf-res-val">${fmtS(dReal)}</div>
+        <div class="pdf-res-sub">Pago: ${fmt(dPago)}<br>Em aberto: ${fmt(dAbertoReal)}</div>
+      </div>
+      <div class="pdf-res-item ${saldoRCls}">
+        <div class="pdf-res-lbl">Saldo Real</div>
+        <div class="pdf-res-val">${fmtS(saldoReal)}</div>
+        <div class="pdf-res-sub">Entradas − Desp. Reais<br>Por sócio: ${fmtS(saldoReal/3)}</div>
+      </div>
+      <div class="pdf-res-item ${saldoPCls}">
+        <div class="pdf-res-lbl">Saldo c/ Provisões</div>
+        <div class="pdf-res-val">${fmtS(saldoProv)}</div>
+        <div class="pdf-res-sub">Pior cenário<br>Provisões: ${fmt(dProv)}</div>
+      </div>
+    </div>
+
+    <!-- ══ BOTTOM: SÓCIOS + STATUS ══ -->
+    <div class="pdf-bottom">
+
+      <div>
+        <div class="pdf-sec" style="margin-top:14px">👥 Sócios</div>
+        <table class="pdf-t">
+          <thead><tr><th>Sócio</th><th class="r">Valor Investido</th></tr></thead>
+          <tbody>${sociosRows}</tbody>
+          <tfoot>
+            <tr class="tot"><td class="bold">TOTAL INVESTIDO</td><td class="r bold">${fmt(sInvest)}</td></tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <div>
+        <div class="pdf-sec" style="margin-top:14px">📊 Status das Despesas</div>
+        <div class="pdf-scards">
+          <div class="pdf-sc">
+            <div class="pdf-sc-lbl">Total Reais</div>
+            <div class="pdf-sc-val">${fmtS(dReal)}</div>
+          </div>
+          <div class="pdf-sc pag">
+            <div class="pdf-sc-lbl">Pago</div>
+            <div class="pdf-sc-val">${fmtS(dPago)}</div>
+          </div>
+          <div class="pdf-sc abe">
+            <div class="pdf-sc-lbl">Em Aberto</div>
+            <div class="pdf-sc-val">${fmtS(dAbertoReal)}</div>
+          </div>
+        </div>
+        <div class="pdf-bars">
+          <div class="pdf-bar-row">
+            <div class="pdf-bar-hdr">
+              <span class="pdf-bar-ttl">Progresso de Pagamento</span>
+              <span class="pdf-bar-pct">${pctPag}%</span>
+            </div>
+            ${pBar(pctPag,'pdf-bar-fill-grn')}
+            <div class="pdf-bar-leg">
+              <div class="pdf-bar-li"><div class="pdf-bar-dot" style="background:#22c55e"></div>Pago: ${fmt(dPago)}</div>
+              <div class="pdf-bar-li"><div class="pdf-bar-dot" style="background:#f59e0b"></div>Parcial: ${fmt(dParcial)}</div>
+              <div class="pdf-bar-li"><div class="pdf-bar-dot" style="background:#e8000e"></div>Aberto: ${fmt(dAberto)}</div>
+            </div>
+          </div>
+          <div class="pdf-bar-row">
+            <div class="pdf-bar-hdr">
+              <span class="pdf-bar-ttl">Real vs Provisão</span>
+              <span class="pdf-bar-pct" style="color:#7c3aed">${dTotal>0?Math.round(dReal/dTotal*100):0}% real</span>
+            </div>
+            <div class="pdf-bar-track">
+              <div class="pdf-bar-fill-red" style="width:${dTotal>0?Math.min(dReal/dTotal*100,100):0}%"></div>
+              <div class="pdf-bar-fill-yel" style="width:${dTotal>0?Math.min(dProv/dTotal*100,100):0}%"></div>
+            </div>
+            <div class="pdf-bar-leg">
+              <div class="pdf-bar-li"><div class="pdf-bar-dot" style="background:#e8000e"></div>Reais: ${fmt(dReal)}</div>
+              <div class="pdf-bar-li"><div class="pdf-bar-dot" style="background:#f59e0b;opacity:0.7"></div>Provisões: ${fmt(dProv)}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  `;
+
+  window.print();
+}
+
+// ── INIT ────────────────────────────────────────────────────────
+carregarEdicoes().then(()=>{
+  renderDesp(); renderRec(); renderIng(); renderSocios(); recalc();
+  syncStatus('—');
+});
+</script>
+
+
+</body></html>
