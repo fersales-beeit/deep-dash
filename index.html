@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <title>Deep Dash — Controle Financeiro</title>
-<link href="./Deep Dash — Controle Financeiro_files/css2" rel="stylesheet">
+
 <style>
 :root {
   --bg:         #000;
@@ -1557,6 +1557,7 @@ let state = {
 let _uid = Date.now();
 function uid(){ return (++_uid).toString(); }
 function fmt(v){ return 'R$ '+Number(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function parse(v){ if(!v&&v!==0)return 0; return parseFloat(String(v).replace(/[^\d,\.]/g,'').replace(',','.'))||0; }
 function fmtS(v){
   const n=Number(v)||0, sign=n<0?'−':'', abs=Math.abs(n);
   if(abs>=1000) return sign+'R$'+(abs/1000).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'k';
