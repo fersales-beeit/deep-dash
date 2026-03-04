@@ -23,8 +23,8 @@
   --green-soft: rgba(16,185,129,0.06);
   --yellow:     #f59e0b;
   --text:       #eaeaea;
-  --text-mid:   #888;
-  --text-dim:   #444;
+  --text-mid:   #aaaaaa;
+  --text-dim:   #666666;
   --muted:      #333;
 }
 
@@ -112,7 +112,7 @@ h1 {
 .hdr-stat-lbl {
   font-family: 'DM Mono', monospace;
   font-size: 8px; letter-spacing:0.16em;
-  text-transform: uppercase; color: var(--text-dim);
+  text-transform: uppercase; color: var(--text-mid);
   margin-bottom: 3px;
 }
 .hdr-stat-val {
@@ -180,9 +180,9 @@ h1 {
   display:flex; align-items:center; gap:14px;
   margin-bottom:13px;
   font-family:'DM Mono',monospace; font-size:9px;
-  letter-spacing:0.22em; text-transform:uppercase; color:var(--text-dim);
+  letter-spacing:0.22em; text-transform:uppercase; color:var(--text-mid);
 }
-.sec.green { color:var(--text-dim); }
+.sec.green { color:var(--text-mid); }
 .sec::after { content:''; flex:1; height:1px; background:var(--border); }
 .sec.green::after { background:var(--border); }
 
@@ -235,13 +235,13 @@ tbody td { padding:10px 14px; vertical-align:middle; }
   .add-btn-prov:hover { background:rgba(234,179,8,0.05) !important; color:var(--yellow) !important; border-color:rgba(234,179,8,0.4) !important; }
   .desp-totais { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:40px; margin-top:4px; }
   .desp-tot-item { background:var(--card); border:1px solid var(--border2); border-radius:10px; padding:16px 18px; display:flex; flex-direction:column; gap:4px; position:relative; overflow:hidden; }
-  .desp-tot-item::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:rgba(255,255,255,0.06); }
-  .desp-tot-item.total::before { background:var(--red); }
-  .desp-tot-lbl { font-family:'DM Mono',monospace; font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-dim); }
-  .desp-tot-val { font-family:'Syne',sans-serif; font-size:28px; font-weight:800; color:var(--text); line-height:1; margin:4px 0; }
+  .desp-tot-item::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:var(--border2); }
+  .desp-tot-item.total::before { background:var(--red); opacity:0.5; }
+  .desp-tot-lbl { font-family:'DM Mono',monospace; font-size:8.5px; letter-spacing:0.18em; text-transform:uppercase; color:var(--text-mid); }
+  .desp-tot-val { font-family:'Syne',sans-serif; font-size:26px; font-weight:700; color:var(--text); line-height:1; margin:4px 0; }
   .desp-tot-val.prev { color:var(--yellow); }
-  .desp-tot-item.total .desp-tot-val { color:var(--red); }
-  .desp-tot-sub { font-size:11px; color:var(--text-dim); }
+  .desp-tot-item.total .desp-tot-val { color:var(--text); }
+  .desp-tot-sub { font-size:11px; color:var(--text-mid); }
   .tot-aberto-inline { color:var(--red); font-weight:600; }
 
 /* add button */
@@ -262,33 +262,33 @@ tbody td { padding:10px 14px; vertical-align:middle; }
 /* ══ INPUTS ════════════════════════════════════════════ */
 .ti {
   background:transparent; border:1px solid transparent; border-radius:6px;
-  color:var(--text); font-family:'Inter',sans-serif; font-size:14.5px;
+  color:var(--text); font-family:'DM Sans',sans-serif; font-size:14px;
   padding:7px 10px; width:100%; outline:none;
   transition:border-color 0.13s, background 0.13s;
 }
 .ti::placeholder { color:var(--text-dim); font-size:13px; }
-.ti:focus { border-color:rgba(232,0,14,0.4); background:rgba(232,0,14,0.04); }
-.ti.income-focus:focus { border-color:rgba(34,197,94,0.4); background:rgba(34,197,94,0.04); }
+.ti:focus { border-color:var(--border2); background:rgba(255,255,255,0.03); }
+.ti.income-focus:focus { border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.03); }
 
 .tv {
   background:transparent; border:1px solid transparent; border-radius:6px;
-  color:var(--text); font-family:'DM Mono',monospace; font-size:13.5px;
+  color:var(--text); font-family:'DM Mono',monospace; font-size:13px;
   padding:7px 10px; width:100%; outline:none; text-align:right;
   transition:border-color 0.13s, background 0.13s;
 }
 .tv::placeholder { color:var(--text-dim); }
-.tv:focus { border-color:rgba(232,0,14,0.4); background:rgba(232,0,14,0.04); }
-.tv.income-focus:focus { border-color:rgba(34,197,94,0.4); background:rgba(34,197,94,0.04); }
+.tv:focus { border-color:var(--border2); background:rgba(255,255,255,0.03); }
+.tv.income-focus:focus { border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.03); }
 
 .tc {
-  background:rgba(232,0,14,0.06); border:1px solid rgba(232,0,14,0.18);
-  border-radius:6px; color:#e05555; font-family:'Inter',sans-serif;
-  font-size:13px; font-weight:500; padding:7px 9px; width:100%; outline:none;
+  background:rgba(255,255,255,0.05); border:1px solid var(--border2);
+  border-radius:6px; color:var(--text-mid); font-family:'DM Sans',sans-serif;
+  font-size:13px; font-weight:400; padding:7px 9px; width:100%; outline:none;
   cursor:pointer; appearance:none; -webkit-appearance:none; transition:border-color 0.13s;
 }
-.tc:focus { border-color:var(--red); }
-.tc option { background:#111; color:var(--text); }
-.tc.income-cat { background:rgba(34,197,94,0.06); border-color:rgba(34,197,94,0.18); color:#4ade80; }
+.tc:focus { border-color:var(--border2); color:var(--text); }
+.tc option { background:#1a1a22; color:var(--text); }
+.tc.income-cat { background:rgba(16,185,129,0.05); border-color:rgba(16,185,129,0.15); color:var(--green); }
 .tc.income-cat:focus { border-color:var(--green); }
 
 /* tipo pill — REAL vs PROVISÃO */
